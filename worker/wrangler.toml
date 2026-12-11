@@ -1,0 +1,20 @@
+name = "pixeltrip-api"
+main = "index.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://trip.pixelarcade.com.au,https://hellven73.github.io"
+GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite"
+GROQ_MODEL = "openai/gpt-oss-20b"
+
+[[ratelimits]]
+name = "REQUEST_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "AI_LIMITER"
+namespace_id = "1002"
+simple = { limit = 2, period = 60 }

@@ -1,0 +1,21 @@
+{
+  "id": "pixeltrip",
+  "name": "PixelTrip",
+  "short": "Trip",
+  "version": "1.0.0",
+  "description": "Itineraries, routes, budgets and your next adventure.",
+  "launchUrl": "https://trip.pixelarcade.com.au/",
+  "icon": "https://trip.pixelarcade.com.au/icon.svg",
+  "color": "#7954d6",
+  "category": "Travel",
+  "launchModes": ["external", "window", "fullscreen"],
+  "mobileCompatible": true,
+  "notificationSupport": false,
+  "offline": true,
+  "permissions": [
+    "Local trip storage",
+    "Optional device location",
+    "Optional PixelID sign-in and explicit cloud upload"
+  ],
+  "authentication": ["Guest access", "Optional PixelID OAuth with PKCE"]
+}
