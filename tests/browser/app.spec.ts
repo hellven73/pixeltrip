@@ -9,6 +9,15 @@ test.beforeEach(async ({ page }) => {
     /images\.unsplash\.com|fonts\.googleapis\.com|tile\.openstreetmap\.org/,
     (r) => r.abort(),
   );
+  await page.route(/\/(route|health)$/, (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: "The planning service is not connected in this test.",
+      }),
+    }),
+  );
   await page.goto("/");
 });
 test("home, navigation, palette and responsive layout", async ({ page }) => {
@@ -36,6 +45,8 @@ test("home, navigation, palette and responsive layout", async ({ page }) => {
 test("manual route, budget, save and restore", async ({ page }) => {
   await page.getByRole("button", { name: "Plan a day out" }).click();
   await expect(page.getByText("Town Hall Station, Sydney")).toBeVisible();
+  await expect(page.locator(".leaflet-marker-icon")).toHaveCount(4);
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
   await page.getByRole("button", { name: "Budget", exact: true }).click();
   await page.getByRole("textbox", { name: "Expense name" }).fill("Lunch");
   await page.getByRole("spinbutton", { name: "Expense amount" }).fill("40");

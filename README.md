@@ -109,7 +109,7 @@ npx wrangler deploy --config worker/wrangler.toml
 
 ### 4. PixelOS launch
 
-`public/pixelos-app.json` provides launch URL, icon, capabilities and authentication metadata. Open the standalone HTTPS app through PixelOS's browser or an external window. OAuth should run externally when browser embedding prevents redirects or storage access. Registering the launcher in PixelOS's built-in app registry is a separate repository change; this release does not claim to have changed or deployed PixelOS.
+`public/pixelos-app.json` provides launch URL, icon, capabilities and authentication metadata. Open the standalone HTTPS app through PixelOS's browser or an external window. OAuth should run externally when browser embedding prevents redirects or storage access. The PixelOS registry integration is prepared as draft PR https://github.com/hellven73/pixelos/pull/1. It adds PixelTrip to PixelStore and uses the existing ecosystem launcher. The three changed modules passed strict TypeScript compilation; the full PixelOS suite has not been run. Keep the PR draft until PixelTrip's production domain is live; PixelOS has not been redeployed.
 
 ## Provider access audit
 
@@ -154,3 +154,7 @@ This release implements the guest planning foundation and credential-gated backe
 ## Validation
 
 See `TEST-RESULTS.md` for the checks actually run and the limits of mocked provider tests. Credentials and deployment were not available during the initial implementation, so a configured flag must never be described as a verified working live integration.
+
+## Current deployment status
+
+The first GitHub Actions run passed dependency installation, all 14 core checks, TypeScript/Vite build, all 8 desktop/mobile browser checks and artifact upload. Pages deployment returned HTTP 404 with GitHub’s explicit instruction to enable Pages. In Settings → Pages, choose GitHub Actions, then re-run the failed deploy job or push a new commit. The browser session available during setup was signed out, so repository Pages settings could not be changed. No live site or custom-domain deployment is claimed.
