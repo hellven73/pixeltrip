@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 workers_dev = true
 
 [vars]
-ALLOWED_ORIGINS = "https://trip.pixelarcade.com.au,https://hellven73.github.io"
+ALLOWED_ORIGINS = "https://hellven73.github.io"
 GEMINI_MODEL = "gemini-2.5-flash"
 GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite"
 GROQ_MODEL = "openai/gpt-oss-20b"

@@ -154,7 +154,7 @@ async function nearby(center) {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "PixelTrip/1.0 (+https://trip.pixelarcade.com.au)",
+      "User-Agent": "PixelTrip/1.0 (+https://hellven73.github.io/pixeltrip/)",
     },
     body: new URLSearchParams({ data: query }),
   });
@@ -400,7 +400,7 @@ export default {
     const origin = request.headers.get("Origin");
     const allowed = (
       env.ALLOWED_ORIGINS ||
-      "https://trip.pixelarcade.com.au,https://hellven73.github.io"
+      "https://hellven73.github.io"
     )
       .split(",")
       .map((s) => s.trim());

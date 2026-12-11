@@ -3,7 +3,7 @@ const issuer = import.meta.env.VITE_PIXELID_ISSUER;
 const clientId = import.meta.env.VITE_PIXELID_CLIENT_ID;
 const redirect =
   import.meta.env.VITE_PIXELID_REDIRECT_URI ||
-  "https://trip.pixelarcade.com.au/";
+  "https://hellven73.github.io/pixeltrip/";
 export const authConfigured = Boolean(issuer && clientId);
 export function auth() {
   if (!authConfigured)
@@ -13,9 +13,8 @@ export function auth() {
   const url = new URL(redirect);
   if (
     url.protocol !== "https:" ||
-    !["trip.pixelarcade.com.au", "hellven73.github.io"].includes(
-      url.hostname,
-    ) ||
+    url.hostname !== "hellven73.github.io" ||
+    url.pathname !== "/pixeltrip/" ||
     url.hash
   )
     throw Error("PixelID callback must be an approved production HTTPS URL.");

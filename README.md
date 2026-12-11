@@ -2,7 +2,7 @@
 
 **Anywhere. Any budget. One plan.**
 
-A standalone travel planning app for GitHub Pages and PixelOS. Production target: **https://trip.pixelarcade.com.au/**. This repository contains a working guest application and a separately deployable Cloudflare Worker. A repository commit does not configure DNS, GitHub Pages, OAuth registration or API credentials.
+A standalone travel planning app for GitHub Pages and PixelOS. Production target: **https://hellven73.github.io/pixeltrip/**. This repository contains a working guest application and a separately deployable Cloudflare Worker. A repository commit does not configure DNS, GitHub Pages, OAuth registration or API credentials.
 
 ## Implemented features
 
@@ -33,7 +33,7 @@ npm run dev
 ### 1. Static frontend
 
 1. In this repository's **Settings → Pages**, choose **GitHub Actions** as the source. The included workflow builds, runs tests and deploys `dist/` on pushes to main. A Pages deployment requires this repository setting and may fail until it is enabled.
-2. Add the custom domain **trip.pixelarcade.com.au** in Pages settings, configure the DNS record with your DNS provider and enable HTTPS after certificate issuance. Use the exact DNS destination GitHub shows for your account. There is no CNAME file in this initial commit so a deployment cannot claim the domain before DNS/Pages setup.
+2. Leave the custom domain empty. The site is served at **https://hellven73.github.io/pixeltrip/**; no DNS changes or CNAME file are needed.
 3. In **Settings → Secrets and variables → Actions → Variables**, add the public frontend settings below. Re-run the workflow after changing them. None are private API keys.
 
 | Frontend variable | Value |
@@ -41,9 +41,9 @@ npm run dev
 | `VITE_API_URL` | Your deployed Worker HTTPS URL, without a trailing slash |
 | `VITE_PIXELID_ISSUER` | PixelID Supabase issuer, e.g. `https://PROJECT.supabase.co/auth/v1` |
 | `VITE_PIXELID_CLIENT_ID` | Registered public OAuth client ID for PixelTrip |
-| `VITE_PIXELID_REDIRECT_URI` | `https://trip.pixelarcade.com.au/`, or the exact registered GitHub Pages URL while staging |
+| `VITE_PIXELID_REDIRECT_URI` | `https://hellven73.github.io/pixeltrip/`, register this exact callback in PixelID |
 
-The relative Vite base and hash-based route sharing work on `https://hellven73.github.io/pixeltrip/` as well as the custom domain. Register the exact staging callback separately when using it. Never use localhost as a production callback. The frontend validates callback host and HTTPS.
+The relative Vite base and hash-based route sharing work on `https://hellven73.github.io/pixeltrip/` without a custom domain. Register the exact staging callback separately when using it. Never use localhost as a production callback. The frontend validates callback host and HTTPS.
 
 ### 2. Worker APIs
 
@@ -109,7 +109,7 @@ npx wrangler deploy --config worker/wrangler.toml
 
 ### 4. PixelOS launch
 
-`public/pixelos-app.json` provides launch URL, icon, capabilities and authentication metadata. Open the standalone HTTPS app through PixelOS's browser or an external window. OAuth should run externally when browser embedding prevents redirects or storage access. The PixelOS registry integration is prepared as draft PR https://github.com/hellven73/pixelos/pull/1. It adds PixelTrip to PixelStore and uses the existing ecosystem launcher. The three changed modules passed strict TypeScript compilation; the full PixelOS suite has not been run. Keep the PR draft until PixelTrip's production domain is live; PixelOS has not been redeployed.
+`public/pixelos-app.json` provides launch URL, icon, capabilities and authentication metadata. Open the standalone HTTPS app through PixelOS's browser or an external window. OAuth should run externally when browser embedding prevents redirects or storage access. The PixelOS registry integration is prepared as draft PR https://github.com/hellven73/pixelos/pull/1. It adds PixelTrip to PixelStore and uses the existing ecosystem launcher. The three changed modules passed strict TypeScript compilation; the full PixelOS suite has not been run. Keep the PR draft until PixelTrip's GitHub Pages site is live; PixelOS has not been redeployed.
 
 ## Provider access audit
 

@@ -71,7 +71,7 @@ test("calendar dates advance across month boundary", () => {
   assert.match(calendarExport(t), /DTEND;VALUE=DATE:20270202/);
 });
 test("shared links exclude private notes, budget and expenses", () => {
-  const u = shareURL(trip, "https://trip.pixelarcade.com.au/");
+  const u = shareURL(trip, "https://hellven73.github.io/pixeltrip/");
   const t = parseShared(new URL(u).hash);
   assert.equal(t.places.length, 2);
   assert.equal(t.journal, undefined);
@@ -137,7 +137,7 @@ const env = {
   AI_LIMITER: { limit: async () => ({ success: true }) },
 };
 const ctx = { waitUntil: () => {} };
-const request = (path, body, origin = "https://trip.pixelarcade.com.au") =>
+const request = (path, body, origin = "https://hellven73.github.io") =>
   new Request("https://api.example.com" + path, {
     method: body ? "POST" : "GET",
     headers: {
