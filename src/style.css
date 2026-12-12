@@ -2203,3 +2203,5 @@ summary {
     margin-bottom: 20px;
   }
 }
+
+.fare-panel{margin:2rem 0;padding:1.5rem;border:1px solid var(--border);border-radius:24px}.fare-panel .search-fields{align-items:end}.fare-panel .muted{font-size:.85rem;opacity:.75}.fare-panel .provider-grid{margin-top:1rem}

@@ -1548,1266 +1548,1209 @@ function App() {
                       />
                       <select
                         aria-label="Expense category"
-                        value={expense.catego…17911 tokens truncated…ght: 5px;
-  width: 5px;
-  border-radius: 50%;
-  background: #80a464;
-  margin-right: 6px;
-}
-.weather {
-  padding: 22px;
-  margin-top: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.weather-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.weather h3 {
-  font-size: 13px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.weather p {
-  font-size: 11px;
-  margin-top: 14px;
-}
-.weather-now {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  margin-top: 20px;
-}
-.weather-now > strong {
-  font-size: 40px;
-  font-weight: 500;
-}
-.weather-now > span {
-  font-size: 12px;
-}
-.weather-now small {
-  display: block;
-  margin-top: 5px;
-  font-size: 9px;
-}
-.weather-days {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 18px;
-}
-.weather-days > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-.weather-days strong {
-  font-size: 12px;
-}
-.weather-days small {
-  font-size: 9px;
-}
-.weather-days svg {
-  color: #bba461;
-}
-.service-note {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 17px 7px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.6;
-}
-.service-note button {
-  display: flex;
-  margin-top: 4px;
-  font-size: 10px;
-}
-.panel-heading {
-  margin-bottom: 20px;
-}
-.panel-heading h3 {
-  font-size: 17px;
-}
-.panel-heading p {
-  font-size: 12px;
-  margin-top: 8px;
-}
-.inline-form {
-  display: flex;
-  gap: 8px;
-  margin: 15px 0;
-}
-.inline-form input {
-  flex: 1;
-  width: 100%;
-}
-.place-results {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  max-height: 260px;
-  overflow: auto;
-  margin-bottom: 18px;
-}
-.place-results button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  padding: 12px;
-  width: 100%;
-  border-bottom: 1px solid var(--line);
-  font-size: 12px;
-}
-.place-results button:hover {
-  background: var(--soft);
-}
-.place-results button > span {
-  flex: 1;
-}
-.place-results small,
-.stop small {
-  display: block;
-  font-size: 9px;
-  margin-top: 4px;
-}
-.route-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 13px;
-  margin: 18px 0;
-}
-.checkbox {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
-  padding: 8px 0;
-}
-.checkbox input {
-  width: 15px;
-  height: 15px;
-}
-.stop-list {
-  margin: 20px 0;
-}
-.stop {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line);
-}
-.stop-index {
-  background: var(--soft);
-  color: var(--purple);
-  font-size: 11px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-}
-.stop-name {
-  font-size: 12px;
-  flex: 1;
-}
-.stop-actions {
-  display: flex;
-  gap: 0;
-}
-.stop-actions .icon {
-  min-width: 24px;
-}
-.hint {
-  background: var(--soft);
-  padding: 18px;
-  border-radius: 10px;
-  margin-top: 23px;
-}
-.hint p {
-  font-size: 12px;
-}
-.hint strong {
-  font-size: 13px;
-}
-.hint button {
-  margin-top: 6px;
-}
-.route-summary {
-  display: flex;
-  gap: 25px;
-  flex-wrap: wrap;
-  background: var(--bg);
-  padding: 20px;
-  margin-top: 20px;
-  border-radius: 10px;
-}
-.route-summary strong {
-  display: block;
-  font-size: 22px;
-}
-.route-summary small {
-  font-size: 10px;
-}
-.route-summary p {
-  font-size: 9px;
-  width: 100%;
-}
-.warning {
-  display: block;
-  color: #b57e2e;
-}
-.fine {
-  font-size: 10px !important;
-  color: var(--muted);
-  line-height: 1.7;
-  margin-top: 16px;
-}
-.fine a {
-  color: var(--purple);
-}
-details {
-  margin-top: 20px;
-  font-size: 12px;
-}
-summary {
-  cursor: pointer;
-  color: var(--purple);
-}
-.manual-location {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding-top: 14px;
-}
-.manual-location input:first-child {
-  grid-column: 1/-1;
-}
-.budget-total {
-  background: var(--soft);
-  padding: 24px;
-  border-radius: 10px;
-  text-align: center;
-}
-.budget-total > small {
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-.budget-total > strong {
-  display: block;
-  color: var(--purple);
-  font-size: 40px;
-  margin: 9px 0;
-  font-weight: 500;
-}
-.budget-total p {
-  font-size: 12px;
-}
-.budget-total progress {
-  width: 100%;
-  height: 6px;
-  accent-color: var(--purple);
-  margin: 20px 0 10px;
-}
-.budget-total > span {
-  font-size: 10px;
-  color: var(--muted);
-}
-.expense-form {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 9px;
-  margin: 25px 0;
-}
-.expense-form input {
-  width: 100%;
-}
-.expense-list > div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
-.expense-list > div > span {
-  flex: 1;
-}
-.expense-list small {
-  display: block;
-  font-size: 9px;
-  margin-top: 4px;
-}
-.conversion {
-  margin-top: 25px;
-}
-.conversion h3 {
-  font-size: 15px;
-  margin-bottom: 13px;
-}
-.conversion select {
-  margin-right: 10px;
-}
-.conversion p {
-  font-size: 11px;
-  margin-top: 13px;
-}
-.checklist {
-  margin-top: 18px;
-}
-.checklist .checkbox button {
-  margin-left: auto;
-}
-.journal {
-  margin-top: 28px;
-}
-.journal textarea {
-  min-height: 180px;
-}
-.category-tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 30px 0;
-}
-.category-tabs button {
-  padding: 11px 15px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  font-size: 11px;
-  background: var(--surface);
-}
-.category-tabs .active {
-  background: var(--purple);
-  color: white;
-  border-color: var(--purple);
-}
-.search-page > p {
-  font-size: 13px;
-  margin-top: 18px;
-}
-.search-fields {
-  display: grid;
-  grid-template-columns: 1.2fr 1.2fr 1fr 1fr 0.7fr;
-  gap: 13px;
-  padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.search-fields input {
-  width: 100%;
-}
-.provider-grid,
-.offer-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-top: 25px;
-}
-.provider {
-  padding: 25px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.provider h3 {
-  margin: 16px 0 12px;
-}
-.provider p {
-  font-size: 12px;
-  margin: 14px 0 20px;
-}
-.badge {
-  display: inline-block;
-  font-size: 9px;
-  background: var(--soft);
-  color: var(--purple);
-  padding: 6px 8px;
-  border-radius: 4px;
-}
-.provider .primary {
-  margin-top: 8px;
-}
-.provider > strong {
-  display: block;
-  font-size: 25px;
-  margin-top: 14px;
-}
-.provider > small {
-  display: block;
-  font-size: 9px;
-}
-.provider .actions {
-  margin-top: 12px;
-}
-.notice {
-  background: var(--soft);
-  border: 1px solid #7954d61a;
-  border-radius: 9px;
-  padding: 16px 20px;
-  display: flex;
-  gap: 15px;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--purple);
-  line-height: 1.7;
-  margin: 25px auto;
-  max-width: 1250px;
-}
-.notice.error {
-  background: #fef1e9;
-  color: #a45a38;
-  border-color: #e6c0ab;
-  margin: 20px 5%;
-}
-.search-page .section-heading {
-  margin-top: 45px;
-}
-.saved-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-}
-.saved-card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: var(--surface);
-}
-.saved-art {
-  background: #e7e1f3;
-  padding: 30px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  color: #7954d6;
-  min-height: 140px;
-}
-.saved-art > span {
-  font-family: Manrope, sans-serif;
-  font-size: 24px;
-  font-weight: 550;
-  letter-spacing: -1px;
-}
-.saved-body {
-  padding: 23px;
-}
-.saved-body > small {
-  font-size: 8px;
-  letter-spacing: 1px;
-}
-.saved-body h3 {
-  margin: 10px 0;
-}
-.saved-body p {
-  font-size: 12px;
-}
-.saved-body .actions {
-  margin-top: 15px;
-  justify-content: space-between;
-}
-.cloud-section {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 25px;
-  border-radius: 12px;
-  margin-top: 40px;
-}
-.cloud-section h3 {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.cloud-section p {
-  font-size: 12px;
-  margin: 14px 0;
-}
-.explore-page > p {
-  font-size: 13px;
-  margin: 18px 0 30px;
-  max-width: 700px;
-}
-.explore-page .map {
-  margin-top: 40px;
-  border-radius: 12px;
-}
-.assistant-box {
-  position: fixed;
-  right: 25px;
-  bottom: 85px;
-  width: 350px;
-  max-width: calc(100vw - 30px);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: 0 10px 60px #0002;
-  border-radius: 16px;
-  padding: 23px;
-  z-index: 40;
-  max-height: 75vh;
-  overflow: auto;
-}
-.assistant-box .panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
-}
-.assistant-box h3 {
-  font-size: 13px;
-  display: flex;
-  gap: 7px;
-  align-items: center;
-}
-.assistant-box p {
-  font-size: 12px;
-  margin-bottom: 18px;
-}
-.assistant-box textarea {
-  width: 100%;
-  margin-bottom: 10px;
-}
-.chat-message {
-  font-size: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--soft);
-  margin-bottom: 10px;
-}
-.busy,
-.toast {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 30px;
-  max-width: 85%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 23px;
-  z-index: 100;
-  background: var(--ink);
-  color: var(--surface);
-  box-shadow: 0 4px 25px #0002;
-  font-size: 12px;
-  border-radius: 10px;
-}
-.busy {
-  bottom: auto;
-  top: 105px;
-}
-.spinner {
-  border: 2px solid #fff3;
-  border-top-color: #c8b4f6;
-  border-radius: 50%;
-  height: 17px;
-  width: 17px;
-  animation: spin 0.8s linear infinite;
-}
-.skeleton {
-  background: linear-gradient(90deg, var(--line), var(--bg), var(--line));
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: #18261e80;
-  backdrop-filter: blur(5px);
-  z-index: 80;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 25px;
-}
-.modal {
-  width: 620px;
-  max-width: 100%;
-  max-height: 85vh;
-  overflow: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  padding: 35px;
-  position: relative;
-  box-shadow: 0 20px 80px #0002;
-}
-.modal h2 {
-  font-size: 26px;
-  margin: 10px 0 15px;
-}
-.modal p {
-  font-size: 12px;
-  margin-bottom: 20px;
-}
-.modal-close {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-}
-.modal > input {
-  width: 100%;
-  margin: 6px 0 18px;
-}
-.command-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: 14px 10px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  text-align: left;
-}
-.command-item:hover {
-  background: var(--soft);
-}
-.export-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.offer-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-}
-.offer-form input {
-  width: 100%;
-}
-.offer-form button {
-  grid-column: 1/-1;
-}
-.modal table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 20px 0;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.modal td {
-  border-bottom: 1px solid var(--line);
-  padding: 12px 0;
-  vertical-align: top;
-}
-.modal td:first-child {
-  width: 42%;
-  padding-right: 15px;
-  color: var(--muted);
-}
-.modal .eyebrow {
-  margin-top: 8px;
-}
-.leaflet-control-attribution {
-  font-size: 9px !important;
-}
-[data-theme="dark"] {
-  --bg: #151c18;
-  --surface: #1e2821;
-  --ink: #e8ede4;
-  --muted: #9ca69e;
-  --line: #344038;
-  --purple: #b29ae9;
-  --soft: #332c45;
-  --green: #334432;
-}
-[data-theme="dark"] .route-feature {
-  background: #232d24;
-  border-color: var(--line);
-}
-[data-theme="dark"] .route-art {
-  color: #27322e;
-}
-[data-theme="dark"] .primary {
-  background: #8460d3;
-  color: white;
-}
-[data-theme="dark"] .account {
-  background: #b29ae9;
-  color: #16191a;
-}
-[data-theme="dark"] .saved-art {
-  background: #332c45;
-  color: #b29ae9;
-}
-[data-theme="dark"] .hero .universal {
-  --ink: #27322e;
-  --surface: #fff;
-  background: #fff;
-}
-[data-theme="dark"] .hero .universal input {
-  color: #27322e;
-}
-[data-theme="dark"] .notice.error {
-  background: #39281e;
-  color: #edc09d;
-  border-color: #71513b;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-@media (min-width: 1500px) {
-  .hero-content {
-    margin-left: calc((100vw - 1350px) / 2);
-    padding-left: 0;
-  }
-  .hero {
-    min-height: 640px;
-  }
-  .hero h1 {
-    font-size: 72px;
-  }
-}
-@media (max-width: 1050px) {
-  .header {
-    padding: 0 4%;
-    gap: 15px;
-  }
-  .header nav {
-    gap: 0;
-  }
-  .nav {
-    padding: 10px;
-    font-size: 11px;
-  }
-  .hero h1 {
-    font-size: 53px;
-  }
-  .hero {
-    min-height: 535px;
-  }
-  .destination-image {
-    height: 220px;
-  }
-  .destination-grid {
-    gap: 15px;
-  }
-  .route-feature {
-    margin: 0 5%;
-    gap: 35px;
-    padding: 28px;
-  }
-  .trip-fields {
-    grid-template-columns: 1fr 1fr;
-  }
-  .search-fields {
-    grid-template-columns: 1fr 1fr;
-  }
-  .stop-actions {
-    flex-wrap: wrap;
-    max-width: 50px;
-  }
-  .workspace-grid {
-    gap: 20px;
-  }
-  .planner-panel {
-    padding: 20px;
-  }
-  .map {
-    height: 380px;
-  }
-  .intro-strip {
-    gap: 20px;
-  }
-  .intro-strip small {
-    font-size: 9px;
-  }
-  .provider-grid,
-  .offer-list {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 760px) {
-  h1 {
-    font-size: 36px;
-  }
-  h2 {
-    font-size: 26px;
-  }
-  .header {
-    height: 72px;
-    padding: 0 5%;
-    gap: 10px;
-  }
-  .brand {
-    font-size: 23px;
-  }
-  .brand-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-  }
-  .beta {
-    font-size: 6px;
-  }
-  .header nav {
-    display: none;
-    position: absolute;
-    top: 72px;
-    left: 0;
-    right: 0;
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-    padding: 12px 5%;
-    box-shadow: var(--shadow);
-  }
-  .header nav.open {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .nav svg {
-    display: block;
-  }
-  .nav {
-    font-size: 12px;
-  }
-  .header-actions {
-    gap: 3px;
-  }
-  .account {
-    padding: 9px 12px;
-    font-size: 10px;
-    gap: 6px;
-  }
-  .desktop {
-    display: none;
-  }
-  .mobile {
-    display: inline-flex;
-  }
-  .hero {
-    margin: 12px 12px 0;
-    min-height: 575px;
-    border-radius: 13px;
-    align-items: flex-start;
-  }
-  .hero-content {
-    padding: 54px 25px 65px;
-  }
-  .hero-shade {
-    background:
-      linear-gradient(90deg, #102920d4, #10292055),
-      linear-gradient(0deg, #10292077, transparent);
-  }
-  .hero h1 {
-    font-size: 44px;
-    letter-spacing: -1.8px;
-    margin: 22px 0 18px;
-  }
-  .hero p {
-    font-size: 12px;
-  }
-  .hero .eyebrow {
-    font-size: 7px;
-    letter-spacing: 1.6px;
-  }
-  .universal {
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 14px;
-    margin-top: 28px;
-  }
-  .universal input {
-    font-size: 11px;
-    min-width: 140px;
-    padding: 8px 0;
-  }
-  .universal > svg {
-    width: 18px;
-  }
-  .universal button {
-    width: 100%;
-    font-size: 12px;
-    padding: 12px;
-  }
-  .suggestions {
-    gap: 6px;
-    font-size: 7px;
-    margin-top: 14px;
-  }
-  .suggestions button {
-    font-size: 8px;
-    padding: 6px 7px;
-  }
-  .photo-caption {
-    font-size: 8px;
-    bottom: 19px;
-    left: 25px;
-  }
-  .photo-caption span {
-    font-size: 7px;
-  }
-  .intro-strip {
-    grid-template-columns: 1fr;
-    padding: 23px 0;
-    gap: 19px;
-    margin: 0 7%;
-  }
-  .intro-strip > div {
-    gap: 13px;
-  }
-  .intro-strip strong {
-    font-size: 12px;
-  }
-  .intro-strip small {
-    font-size: 10px;
-  }
-  .tiny-icon {
-    width: 34px;
-    height: 34px;
-  }
-  .section {
-    padding: 42px 6%;
-  }
-  .section-heading {
-    align-items: flex-start;
-    gap: 17px;
-    flex-wrap: wrap;
-    margin-bottom: 23px;
-  }
-  .section-heading p {
-    font-size: 11px;
-  }
-  .section-heading > .text-button {
-    font-size: 11px;
-  }
-  .destination-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 22px 14px;
-  }
-  .destination-image {
-    height: 210px;
-  }
-  .image-tag {
-    font-size: 6px;
-    padding: 5px 6px;
-    left: 9px;
-    top: 10px;
-    letter-spacing: 0.6px;
-  }
-  .destination-title {
-    margin-top: 12px;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .destination h3 {
-    font-size: 16px;
-  }
-  .destination-title small {
-    font-size: 9px;
-  }
-  .destination p {
-    font-size: 10px;
-  }
-  .image-arrow {
-    height: 27px;
-    width: 27px;
-    bottom: 10px;
-    right: 10px;
-  }
-  .image-arrow svg {
-    width: 17px;
-  }
-  .route-feature {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    margin: 0 5%;
-    padding: 20px;
-    border-radius: 13px;
-  }
-  .route-art {
-    min-height: 345px;
-    padding: 18px;
-  }
-  .route-feature-copy {
-    padding: 5px 5px 12px;
-  }
-  .route-feature-copy h2 {
-    font-size: 30px;
-  }
-  .route-feature-copy p {
-    max-width: none;
-  }
-  .closing {
-    padding: 50px 25px;
-  }
-  .closing h2 {
-    font-size: 23px;
-  }
-  footer {
-    gap: 16px;
-    padding: 25px 6% 80px;
-  }
-  footer > div {
-    margin-left: 0;
-    width: 100%;
-    gap: 18px;
-  }
-  footer p {
-    font-size: 9px;
-  }
-  .workspace {
-    padding: 28px 5% 40px;
-  }
-  .workspace-heading {
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  .workspace-heading > div:first-child {
-    width: 100%;
-  }
-  .trip-title {
-    font-size: 27px;
-  }
-  .workspace-tabs {
-    gap: 8px;
-    overflow: auto;
-    margin: 18px 0;
-  }
-  .workspace-tabs button {
-    font-size: 10px;
-    gap: 6px;
-    white-space: nowrap;
-    padding: 13px 7px;
-  }
-  .workspace-tabs svg {
-    width: 14px;
-  }
-  .workspace-grid {
-    display: flex;
-    flex-direction: column;
-  }
-  .planner-panel,
-  .map-panel {
-    width: 100%;
-  }
-  .planner-panel {
-    padding: 19px;
-  }
-  .map-panel {
-    position: static;
-  }
-  .map {
-    height: 335px;
-  }
-  .trip-fields {
-    gap: 12px;
-  }
-  .trip-fields input {
-    font-size: 13px;
-    padding: 11px 8px;
-  }
-  .route-controls {
-    gap: 10px;
-  }
-  .primary,
-  .secondary {
-    font-size: 11px;
-    padding: 12px 14px;
-  }
-  .stop-actions {
-    max-width: none;
-  }
-  .stop {
-    gap: 9px;
-  }
-  .stop-name {
-    font-size: 11px;
-  }
-  .stop-actions .icon {
-    min-width: 22px;
-  }
-  .stop small {
-    font-size: 8px;
-  }
-  .provider-grid,
-  .offer-list {
-    grid-template-columns: 1fr;
-  }
-  .search-fields {
-    padding: 18px;
-    gap: 13px;
-  }
-  .search-fields label:last-child {
-    grid-column: 1/-1;
-  }
-  .category-tabs {
-    gap: 7px;
-    margin: 22px 0;
-  }
-  .category-tabs button {
-    font-size: 10px;
-    padding: 9px 12px;
-  }
-  .saved-grid {
-    grid-template-columns: 1fr;
-  }
-  .saved-art {
-    min-height: 120px;
-  }
-  .modal-backdrop {
-    padding: 15px;
-  }
-  .modal {
-    padding: 28px 23px;
-    max-height: 90vh;
-  }
-  .modal h2 {
-    font-size: 23px;
-  }
-  .export-grid {
-    gap: 9px;
-  }
-  .modal .secondary {
-    font-size: 10px;
-    padding: 12px 9px;
-  }
-  .offer-form {
-    grid-template-columns: 1fr;
-  }
-  .modal .eyebrow {
-    font-size: 8px;
-  }
-  .busy,
-  .toast {
-    font-size: 11px;
-    max-width: 90%;
-    width: max-content;
-    bottom: 85px;
-    padding: 14px 18px;
-  }
-  .busy {
-    top: 85px;
-    bottom: auto;
-  }
-  .assistant-fab {
-    bottom: 18px;
-    right: 18px;
-    padding: 13px 16px;
-    font-size: 10px;
-  }
-  .assistant-box {
-    right: 15px;
-    bottom: 75px;
-  }
-  .notice.error {
-    font-size: 11px;
-  }
-  .explore-page > p {
-    font-size: 12px;
-  }
-}
-@media (max-width: 390px) {
-  .hero h1 {
-    font-size: 39px;
-  }
-  .hero-content {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-  .destination-image {
-    height: 180px;
-  }
-  .hero {
-    min-height: 580px;
-  }
-  .header .beta {
-    display: none;
-  }
-  .account > svg {
-    display: none;
-  }
-  .brand {
-    font-size: 21px;
-  }
-  .header-actions {
-    gap: 0;
-  }
-  .stop-actions {
-    flex-wrap: wrap;
-    max-width: 48px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *:before,
-  *:after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-@media print {
-  .header,
-  footer,
-  .assistant-fab,
-  .assistant-box,
-  .workspace-tabs,
-  .workspace-heading .actions,
-  .plan-form,
-  .trip-fields,
-  .map-panel,
-  .busy,
-  .toast,
-  .modal-backdrop,
-  .notice,
-  .activity .actions {
-    display: none !important;
-  }
-  body,
-  :root {
-    background: white !important;
-    color: black !important;
-  }
-  .workspace,
-  .section {
-    padding: 0;
-    max-width: none;
-  }
-  .workspace-grid {
-    display: block;
-  }
-  .planner-panel {
-    border: 0;
-    padding: 0;
-  }
-  .trip-title {
-    color: black;
-  }
-  .activity {
-    break-inside: avoid;
-  }
-  .activity-body {
-    border-color: #ddd;
-  }
-  .day {
-    break-inside: auto;
-  }
-  .activity a {
-    color: #555;
-  }
-  .workspace-heading p {
-    margin-bottom: 20px;
-  }
-}
-
-.fare-panel{margin:2rem 0;padding:1.5rem;border:1px solid var(--border);border-radius:24px}.fare-panel .search-fields{align-items:end}.fare-panel .muted{font-size:.85rem;opacity:.75}.fare-panel .provider-grid{margin-top:1rem}
+                        value={expense.category}
+                        onChange={(e) =>
+                          setExpense({ ...expense, category: e.target.value })
+                        }
+                      >
+                        {[
+                          "Flights",
+                          "Accommodation",
+                          "Transport",
+                          "Food",
+                          "Activities",
+                          "Parking",
+                          "Emergency",
+                          "Other",
+                        ].map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                      <button className="primary">
+                        <Plus size={16} /> Add expense
+                      </button>
+                    </form>
+                    <div className="expense-list">
+                      {trip.expenses.map((e) => (
+                        <div key={e.id}>
+                          <span>
+                            {e.label}
+                            <small>{e.category} · entered by you</small>
+                          </span>
+                          <strong>{money(e.amount)}</strong>
+                          <button
+                            className="icon"
+                            aria-label={`Delete expense ${e.label}`}
+                            onClick={() =>
+                              update({
+                                expenses: trip.expenses.filter(
+                                  (x) => x.id !== e.id,
+                                ),
+                              })
+                            }
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    {total > trip.budget && (
+                      <div className="hint">
+                        <strong>Make some room in the budget.</strong>
+                        <p>
+                          Review your largest expenses, compare dates and
+                          accommodation, or replace a paid stop with a free
+                          activity. Savings depend on verified offers.
+                        </p>
+                      </div>
+                    )}
+                    <div className="conversion">
+                      <h3>See it in another currency</h3>
+                      <select
+                        aria-label="Convert to currency"
+                        value={targetCurrency}
+                        onChange={(e) => setTargetCurrency(e.target.value)}
+                      >
+                        {[
+                          "USD",
+                          "AUD",
+                          "EUR",
+                          "GBP",
+                          "JPY",
+                          "NZD",
+                          "CAD",
+                          "SGD",
+                        ].map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                      <button
+                        className="secondary"
+                        disabled={!!busy}
+                        onClick={() =>
+                          run("Checking exchange rates", async () =>
+                            setExchange(
+                              await api("/currency", {
+                                from: trip.currency,
+                                to: targetCurrency,
+                                amount: total,
+                              }),
+                            ),
+                          )
+                        }
+                      >
+                        Convert total
+                      </button>
+                      {exchange && (
+                        <p>
+                          {money(exchange.amount, exchange.currency)} ·
+                          indicative ECB rate, {exchange.date}. Card and
+                          provider fees excluded.
+                        </p>
+                      )}
+                    </div>
+                  </>
+                )}
+                {tab === "details" && (
+                  <>
+                    <h3>A little preparation goes a long way.</h3>
+                    <div className="checklist">
+                      {trip.checklist.map((c, i) => (
+                        <label className="checkbox" key={i}>
+                          <input
+                            type="checkbox"
+                            checked={trip.checked.includes(c)}
+                            onChange={(e) =>
+                              update({
+                                checked: e.target.checked
+                                  ? [...trip.checked, c]
+                                  : trip.checked.filter((x) => x !== c),
+                              })
+                            }
+                          />
+                          {c}
+                          <button
+                            className="icon"
+                            aria-label={`Remove checklist item ${c}`}
+                            onClick={() =>
+                              update({
+                                checklist: trip.checklist.filter(
+                                  (_, j) => j !== i,
+                                ),
+                                checked: trip.checked.filter((x) => x !== c),
+                              })
+                            }
+                          >
+                            <X size={13} />
+                          </button>
+                        </label>
+                      ))}
+                    </div>
+                    <form
+                      className="inline-form"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const f = new FormData(e.currentTarget);
+                        update({
+                          checklist: [...trip.checklist, String(f.get("item"))],
+                        });
+                        e.currentTarget.reset();
+                      }}
+                    >
+                      <input
+                        name="item"
+                        aria-label="New checklist item"
+                        placeholder="Add something to remember"
+                        maxLength={150}
+                        required
+                      />
+                      <button className="secondary">
+                        <Plus size={17} />
+                      </button>
+                    </form>
+                    <label className="journal">
+                      Travel journal
+                      <textarea
+                        value={trip.journal}
+                        onChange={(e) => update({ journal: e.target.value })}
+                        placeholder="The details you want to remember…"
+                        maxLength={10000}
+                      />
+                    </label>
+                    <p className="fine">
+                      Save your trip to keep these notes on this device. Export
+                      JSON for a backup.
+                    </p>
+                  </>
+                )}
+              </section>
+              <aside className="map-panel">
+                <div className="map-top">
+                  <span>
+                    <span className="live-dot" /> YOUR WORLD, CONNECTED
+                  </span>
+                  <button
+                    className="icon"
+                    aria-label="Use my current location"
+                    onClick={() => {
+                      navigator.geolocation?.getCurrentPosition(
+                        (p) =>
+                          addPlace({
+                            id: uuid(),
+                            name: "My location",
+                            lat: p.coords.latitude,
+                            lon: p.coords.longitude,
+                            source: "Device location",
+                          }),
+                        () =>
+                          setError(
+                            "Location access was unavailable. Search or enter a location instead.",
+                          ),
+                      );
+                    }}
+                  >
+                    <LocateFixed size={17} />
+                  </button>
+                </div>
+                <Suspense fallback={<div className="skeleton map" />}>
+                  <TripMap places={trip.places} route={trip.route} />
+                </Suspense>
+                <div className="map-bottom">
+                  <span>
+                    <MapPin size={14} /> {trip.places.length} checkpoints
+                  </span>
+                  <span>
+                    {trip.route
+                      ? "Calculated path"
+                      : "Add stops to see them here"}
+                  </span>
+                </div>
+                <div className="weather">
+                  <div className="weather-title">
+                    <h3>
+                      <Sun size={18} /> A look at the weather
+                    </h3>
+                    <button
+                      className="text-button"
+                      onClick={() => getWeather()}
+                      disabled={!!busy}
+                    >
+                      Refresh
+                    </button>
+                  </div>
+                  {weather ? (
+                    <>
+                      <div className="weather-now">
+                        <strong>
+                          {Math.round(weather.current.temperature_2m)}°
+                        </strong>
+                        <span>
+                          {weather.timezone}
+                          <small>Current · {weather.current.time}</small>
+                        </span>
+                      </div>
+                      <div className="weather-days">
+                        {weather.daily.time
+                          .slice(0, 5)
+                          .map((date: string, i: number) => (
+                            <div key={date}>
+                              <small>
+                                {new Date(
+                                  date + "T12:00:00",
+                                ).toLocaleDateString("en-AU", {
+                                  weekday: "short",
+                                })}
+                              </small>
+                              <Sun size={17} />
+                              <strong>
+                                {Math.round(
+                                  weather.daily.temperature_2m_max[i],
+                                )}
+                                °
+                              </strong>
+                              <small>
+                                {weather.daily.precipitation_probability_max[i]}
+                                % rain
+                              </small>
+                            </div>
+                          ))}
+                      </div>
+                      <p className="fine">
+                        Next 7 days, not necessarily your travel dates. Sunrise{" "}
+                        {weather.daily.sunrise[0]?.split("T")[1]} · Sunset{" "}
+                        {weather.daily.sunset[0]?.split("T")[1]} · UV max{" "}
+                        {weather.daily.uv_index_max[0]}.{" "}
+                        <a
+                          href="https://open-meteo.com/"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Open-Meteo
+                        </a>
+                      </p>
+                    </>
+                  ) : (
+                    <p>
+                      Add a checkpoint and refresh for a real forecast.
+                      Forecasts are unavailable offline.
+                    </p>
+                  )}
+                </div>
+                <div className="service-note">
+                  <Cloud size={16} />
+                  <span>
+                    {caps
+                      ? `${caps.ai ? "AI key configured" : "AI awaiting key"} · ${caps.routing ? (configured ? "Routing connected" : "Public routing available") : "Routing unavailable"}`
+                      : "Public maps, routing, weather and local trip storage available"}
+                    <button
+                      className="text-button"
+                      onClick={() => setModal("services")}
+                    >
+                      Service details <ArrowUpRight size={12} />
+                    </button>
+                  </span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        )}
+        {page === "search" && (
+          <section className="section search-page">
+            <div className="eyebrow purple">FIND YOUR WAY THERE</div>
+            <h1>
+              All the possibilities.
+              <br />
+              <em>A little less tab-hopping.</em>
+            </h1>
+            <p>
+              Search trusted travel providers. Check the final price and
+              conditions on their site.
+            </p>
+            <div className="category-tabs">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  className={category === c ? "active" : ""}
+                  onClick={() => setCategory(c)}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <div className="search-fields">
+              <label>
+                From
+                <input
+                  value={from}
+                  maxLength={120}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+              </label>
+              <label>
+                Destination
+                <input
+                  value={trip.destination}
+                  maxLength={120}
+                  onChange={(e) => update({ destination: e.target.value })}
+                />
+              </label>
+              <label>
+                Departure / check-in
+                <input
+                  type="date"
+                  value={trip.start}
+                  onChange={(e) => update({ start: e.target.value })}
+                />
+              </label>
+              <label>
+                Return / check-out
+                <input
+                  type="date"
+                  value={end}
+                  min={trip.start}
+                  onChange={(e) => setEnd(e.target.value)}
+                />
+              </label>
+              <label>
+                Travellers
+                <input
+                  type="number"
+                  min="1"
+                  max="30"
+                  value={trip.travellers}
+                  onChange={(e) =>
+                    update({
+                      travellers: Math.max(1, Math.min(30, +e.target.value)),
+                    })
+                  }
+                />
+              </label>
+            </div>
+            {category === "Flights" && <FlightFares />}
+            <div className="provider-grid">
+              {links.map((l: any) => (
+                <article className="provider" key={l.name}>
+                  <span className="tiny-icon">
+                    <Plane size={20} />
+                  </span>
+                  <h3>{l.name}</h3>
+                  <span className="badge">External provider search</span>
+                  <p>
+                    {l.name.startsWith("Skyscanner")
+                      ? "Enter your trip details on Skyscanner. This link opens their search page."
+                      : "Search details are included where supported. Confirm dates and travellers on arrival."}
+                  </p>
+                  <a
+                    href={l.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="primary"
+                  >
+                    Search provider <ArrowUpRight size={16} />
+                  </a>
+                </article>
+              ))}
+            </div>
+            <div className="notice">
+              <span>
+                Compare current offers on the provider’s site. Flexible dates,
+                baggage, amenities and availability filters are available on
+                provider sites. PixelTrip does not claim a cheapest offer
+                without verified price data.
+              </span>
+            </div>
+            <div className="section-heading">
+              <div>
+                <h2>Your comparison shortlist</h2>
+                <p>
+                  Bring back an offer you found. Imported amounts remain
+                  unverified.
+                </p>
+              </div>
+              <button className="secondary" onClick={() => setModal("offer")}>
+                <Plus size={16} /> Add an offer
+              </button>
+            </div>
+            <select
+              aria-label="Sort offers"
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+            >
+              <option value="recent">Most recently added</option>
+              <option value="price">Amount (within each currency)</option>
+            </select>
+            <div className="offer-list">
+              {[...offers]
+                .sort((a, b) =>
+                  sort === "price"
+                    ? a.currency.localeCompare(b.currency) ||
+                      a.amount - b.amount
+                    : b.addedAt.localeCompare(a.addedAt),
+                )
+                .map((o) => (
+                  <article className="provider" key={o.id}>
+                    <span className="badge">
+                      Manually imported · unverified
+                    </span>
+                    <h3>{o.provider}</h3>
+                    <strong>{money(o.amount, o.currency)}</strong>
+                    <p>
+                      Fees: {o.fees || "Unknown"}
+                      <br />
+                      Conditions: {o.conditions || "Not provided"}
+                    </p>
+                    <small>
+                      Added {new Date(o.addedAt).toLocaleString()} · not
+                      provider-checked
+                    </small>
+                    <div className="actions">
+                      <button
+                        className="text-button"
+                        onClick={() => openLink(o.url)}
+                      >
+                        View offer <ArrowUpRight size={14} />
+                      </button>
+                      <button
+                        className="icon"
+                        aria-label={`Remove offer ${o.provider}`}
+                        onClick={() =>
+                          setOffers(offers.filter((x) => x.id !== o.id))
+                        }
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+            </div>
+          </section>
+        )}
+        {page === "saved" && (
+          <section className="section">
+            <div className="section-heading">
+              <div>
+                <div className="eyebrow purple">YOUR PLANS, TOGETHER</div>
+                <h1>Good things ahead.</h1>
+                <p>
+                  Trips saved on this device. Sign in with your PixelID account
+                  to upload or load private cloud trips.
+                </p>
+              </div>
+              <div className="actions">
+                <button
+                  className="secondary"
+                  onClick={() => upload.current?.click()}
+                >
+                  <Download size={16} /> Import JSON
+                </button>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    setTrip(emptyTrip());
+                    go("planner");
+                  }}
+                >
+                  New trip <Plus size={17} />
+                </button>
+              </div>
+            </div>
+            <input
+              ref={upload}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(e) =>
+                run("Importing trip", async () => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (file.size > 2000000)
+                    throw Error("Trip file must be smaller than 2 MB.");
+                  const t = JSON.parse(await file.text());
+                  if (!validateTrip(t))
+                    throw Error("This is not a valid PixelTrip backup.");
+                  const imported = { ...t, id: uuid() };
+                  setSaved((s) => [imported, ...s]);
+                  setTrip(imported);
+                  setMessage("Trip imported.");
+                  e.target.value = "";
+                })
+              }
+            />
+            {!saved.length ? (
+              <div className="empty">
+                <Bookmark size={32} />
+                <h3>Your next adventure belongs here.</h3>
+                <p>Save an itinerary or route to come back to it later.</p>
+                <button className="primary" onClick={() => go("planner")}>
+                  Create a trip <ArrowRight size={16} />
+                </button>
+              </div>
+            ) : (
+              <div className="saved-grid">
+                {saved.map((t) => (
+                  <article className="saved-card" key={t.id}>
+                    <div className="saved-art">
+                      <Navigation size={40} />
+                      <span>{t.destination}</span>
+                    </div>
+                    <div className="saved-body">
+                      <small>
+                        {t.days} DAY{t.days > 1 ? "S" : ""} · {t.travellers}{" "}
+                        TRAVELLERS
+                      </small>
+                      <h3>{t.name}</h3>
+                      <p>
+                        {t.start} · {t.places.length} stops
+                      </p>
+                      <div className="actions">
+                        <button
+                          className="text-button"
+                          onClick={() => {
+                            setTrip(t);
+                            go("planner");
+                          }}
+                        >
+                          Open trip <ArrowRight size={16} />
+                        </button>
+                        <button
+                          className="icon"
+                          aria-label={`Delete saved trip ${t.name}`}
+                          onClick={() => {
+                            setSaved((s) => s.filter((x) => x.id !== t.id));
+                            setMessage("Removed from this device.");
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+            <div className="cloud-section">
+              <h3>
+                <Cloud size={20} /> Take your plans between devices
+              </h3>
+              <p>
+                Cloud upload is opt-in. Your trip notes and checklist are
+                included when you upload a trip.
+              </p>
+              <div className="actions">
+                <button
+                  className="secondary"
+                  disabled={!!busy}
+                  onClick={() =>
+                    run("Uploading current trip", async () => {
+                      if (!user || user.expired)
+                        throw Error(
+                          "Sign in with a configured PixelID account first.",
+                        );
+                      await saveCloud(trip, user.access_token);
+                      setMessage(
+                        "Current trip uploaded to your private cloud storage.",
+                      );
+                    })
+                  }
+                >
+                  Upload current trip
+                </button>
+                <button
+                  className="secondary"
+                  disabled={!!busy}
+                  onClick={() =>
+                    run("Loading cloud trips", async () => {
+                      if (!user || user.expired)
+                        throw Error(
+                          "Sign in with a configured PixelID account first.",
+                        );
+                      const data = await api(
+                        "/trips",
+                        undefined,
+                        user.access_token,
+                      );
+                      const incoming = data.trips.filter(validateTrip);
+                      setSaved((s) => [
+                        ...incoming,
+                        ...s.filter(
+                          (t) => !incoming.some((x: Trip) => x.id === t.id),
+                        ),
+                      ]);
+                      setMessage("Cloud trips loaded.");
+                    })
+                  }
+                >
+                  Load cloud trips
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+        {page === "explore" && (
+          <section className="section explore-page">
+            <div className="eyebrow purple">FOLLOW YOUR CURIOSITY</div>
+            <h1>Anywhere sounds good.</h1>
+            <p>
+              A curated starting point for your next trip. No affordability or
+              availability claims — compare actual offers before choosing.
+            </p>
+            <div className="destination-grid">
+              {destinations.map((d) => (
+                <article className="destination" key={d.name}>
+                  <button
+                    className="destination-image"
+                    aria-label={`Explore ${d.name}`}
+                    style={{ backgroundImage: `url(${photo(d.image)})` }}
+                    onClick={() => {
+                      update({
+                        destination: d.name,
+                        name: `Exploring ${d.name}`,
+                        places: [
+                          { id: d.name, name: d.name, lat: d.lat, lon: d.lon },
+                        ],
+                        route: null,
+                      });
+                      go("planner");
+                    }}
+                  />
+                  <h3>{d.name}</h3>
+                  <p>
+                    {d.country} · {d.tag}
+                  </p>
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      update({ destination: d.name });
+                      go("search");
+                    }}
+                  >
+                    Compare travel options <ArrowUpRight size={14} />
+                  </button>
+                </article>
+              ))}
+            </div>
+            <Suspense fallback={<div className="skeleton map" />}>
+              <TripMap
+                places={destinations.map((d) => ({
+                  id: d.name,
+                  name: d.name,
+                  lat: d.lat,
+                  lon: d.lon,
+                }))}
+                route={null}
+              />
+            </Suspense>
+          </section>
+        )}
+      </main>
+      <footer>
+        <a
+          className="brand"
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            go("discover");
+          }}
+        >
+          <Navigation size={20} /> pixel<span>trip</span>
+        </a>
+        <p>Anywhere. Any budget. One plan.</p>
+        <div>
+          <a href="https://hellven73.github.io/pixelos/">
+            PixelOS <ArrowUpRight size={12} />
+          </a>
+          <a href="https://pixelarcade.com.au/">
+            PixelArcade <ArrowUpRight size={12} />
+          </a>
+          <button onClick={() => setModal("services")}>
+            Services & privacy
+          </button>
+        </div>
+        <small>
+          Made for the journey. © {new Date().getFullYear()} PixelTrip
+        </small>
+      </footer>
+      <button
+        className="assistant-fab"
+        aria-label="Open trip assistant"
+        onClick={() => setAssistant(!assistant)}
+      >
+        <Sparkles size={20} />
+        <span>Plan with me</span>
+      </button>
+      {assistant && (
+        <aside className="assistant-box">
+          <div className="panel-heading">
+            <h3>
+              <Sparkles size={17} /> A little help with the plan
+            </h3>
+            <button
+              className="icon"
+              aria-label="Close assistant"
+              onClick={() => setAssistant(false)}
+            >
+              <X size={18} />
+            </button>
+          </div>
+          <p>
+            Tell me what to change. I’ll keep locked activities and use your
+            destination, dates and budget.
+          </p>
+          {conversation.slice(-3).map((c, i) => (
+            <div className="chat-message" key={i}>
+              {c}
+            </div>
+          ))}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const text = String(f.get("refine"));
+              setPrompt(text);
+              generate(text);
+            }}
+          >
+            <textarea
+              name="refine"
+              aria-label="Message trip assistant"
+              maxLength={2000}
+              placeholder="More gardens and a slower pace…"
+              required
+            />
+            <button className="primary" disabled={!!busy}>
+              Refine itinerary <ArrowRight size={16} />
+            </button>
+          </form>
+        </aside>
+      )}
+      {busy && (
+        <div className="busy" role="status">
+          <span className="spinner" />
+          {busy}…
+        </div>
+      )}
+      {message && (
+        <div className="toast" role="status">
+          <Check size={17} />
+          {message}
+        </div>
+      )}
+      {modal && (
+        <div className="modal-backdrop" onClick={() => setModal("")}>
+          <section
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              modal === "palette"
+                ? "Command palette"
+                : modal === "export"
+                  ? "Export trip"
+                  : "PixelTrip details"
+            }
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="icon modal-close"
+              aria-label="Close dialog"
+              onClick={() => setModal("")}
+            >
+              <X size={20} />
+            </button>
+            {modal === "palette" && (
+              <>
+                <h2>Where to?</h2>
+                <input
+                  autoFocus
+                  aria-label="Search commands"
+                  placeholder="Search pages and actions…"
+                  value={palette}
+                  onChange={(e) => setPalette(e.target.value)}
+                />
+                {[
+                  ...nav.map(([id, label]) => ({
+                    label,
+                    action: () => go(id),
+                  })),
+                  { label: "Explore anywhere", action: () => go("explore") },
+                  { label: "Save current trip", action: save },
+                  { label: "Toggle theme", action: () => setDark(!dark) },
+                  {
+                    label: "Export trip",
+                    action: () => setTimeout(() => setModal("export"), 0),
+                  },
+                ]
+                  .filter((c) =>
+                    c.label.toLowerCase().includes(palette.toLowerCase()),
+                  )
+                  .map((c) => (
+                    <button
+                      className="command-item"
+                      key={c.label}
+                      onClick={() => {
+                        setModal("");
+                        c.action();
+                      }}
+                    >
+                      {c.label}
+                      <ArrowRight size={16} />
+                    </button>
+                  ))}
+              </>
+            )}
+            {modal === "export" && (
+              <>
+                <div className="eyebrow purple">TAKE IT WITH YOU</div>
+                <h2>Your plan, your way.</h2>
+                <p>
+                  Shared links contain the trip name and checkpoints only.
+                  Anyone with the link can read those details.
+                </p>
+                <div className="export-grid">
+                  {["gpx", "kml", "geojson"].map((f) => (
+                    <button
+                      className="secondary"
+                      key={f}
+                      onClick={() =>
+                        run("Preparing export", async () =>
+                          download(
+                            `pixeltrip-route.${f}`,
+                            routeExport(trip, f),
+                            f === "geojson"
+                              ? "application/geo+json"
+                              : "application/xml",
+                          ),
+                        )
+                      }
+                    >
+                      <Download size={16} />
+                      {f.toUpperCase()} route
+                    </button>
+                  ))}
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      run("Preparing calendar", async () =>
+                        download(
+                          "pixeltrip-calendar.ics",
+                          calendarExport(trip),
+                          "text/calendar",
+                        ),
+                      )
+                    }
+                  >
+                    <CalendarDays size={16} />
+                    Calendar (.ics)
+                  </button>
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      download(
+                        "pixeltrip-backup.json",
+                        JSON.stringify(trip, null, 2),
+                        "application/json",
+                      )
+                    }
+                  >
+                    <Download size={16} />
+                    Full trip JSON
+                  </button>
+                  <button
+                    className="secondary"
+                    onClick={() => {
+                      setModal("");
+                      setPage("planner");
+                      setTab("plan");
+                      setTimeout(() => window.print(), 200);
+                    }}
+                  >
+                    Print / save PDF
+                  </button>
+                  <button
+                    className="secondary"
+                    onClick={() =>
+                      run("Copying share link", async () => {
+                        await navigator.clipboard.writeText(
+                          shareURL(trip, location.href),
+                        );
+                        setMessage(
+                          "Checkpoint link copied. Notes, expenses and bookings are not shared.",
+                        );
+                      })
+                    }
+                  >
+                    Copy route link
+                  </button>
+                  <a
+                    className="secondary"
+                    target="_blank"
+                    rel="noreferrer"
+                    href={mapsURL(
+                      trip.places,
+                      mode === "cycling" ? "bicycling" : mode,
+                    )}
+                  >
+                    Google Maps <ExternalLink size={14} />
+                  </a>
+                </div>
+                <p className="fine">
+                  GPX, KML and GeoJSON require a calculated path. PDF uses your
+                  browser’s print dialog. Google Maps may recalculate and limit
+                  waypoints on mobile. Calendar entries are all-day suggestions.
+                </p>
+              </>
+            )}
+            {modal === "offer" && (
+              <>
+                <h2>Bring an offer with you.</h2>
+                <p>
+                  This is a manual comparison entry, not a verified live quote.
+                </p>
+                <form
+                  className="offer-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!safeURL(offer.url)) {
+                      setError("Use a valid HTTPS booking link.");
+                      return;
+                    }
+                    setOffers((o) => [
+                      {
+                        ...offer,
+                        id: uuid(),
+                        amount: +offer.amount,
+                        addedAt: new Date().toISOString(),
+                      },
+                      ...o,
+                    ]);
+                    setModal("");
+                    setMessage("Unverified offer added to your shortlist.");
+                  }}
+                >
+                  {[
+                    ["provider", "Provider"],
+                    ["url", "Booking link"],
+                    ["amount", "Total amount"],
+                    ["currency", "Currency"],
+                    ["fees", "Known fees / taxes"],
+                    ["conditions", "Booking conditions"],
+                  ].map(([key, label]) => (
+                    <label key={key}>
+                      {label}
+                      {key === "currency" ? (
+                        <select
+                          value={offer.currency}
+                          onChange={(e) =>
+                            setOffer({ ...offer, currency: e.target.value })
+                          }
+                        >
+                          {[
+                            "AUD",
+                            "USD",
+                            "EUR",
+                            "GBP",
+                            "JPY",
+                            "NZD",
+                            "CAD",
+                            "SGD",
+                            "IDR",
+                          ].map((c) => (
+                            <option key={c}>{c}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          value={(offer as any)[key]}
+                          onChange={(e) =>
+                            setOffer({ ...offer, [key]: e.target.value })
+                          }
+                          type={
+                            key === "url"
+                              ? "url"
+                              : key === "amount"
+                                ? "number"
+                                : "text"
+                          }
+                          min={key === "amount" ? "0" : undefined}
+                          step={key === "amount" ? "0.01" : undefined}
+                          required={["provider", "url", "amount"].includes(key)}
+                          maxLength={500}
+                        />
+                      )}
+                    </label>
+                  ))}
+                  <button className="primary">
+                    Add to comparison <Plus size={16} />
+                  </button>
+                </form>
+              </>
+            )}
+            {modal === "services" && (
+              <>
+                <h2>Connected with care.</h2>
+                <p>
+                  Manual planning, budgets, exports and local saves work without
+                  an account. Guest data stays in this browser until you export
+                  or explicitly upload it.
+                </p>
+                <table>
+                  <tbody>
+                    {[
+                      [
+                        "Planning backend",
+                        configured
+                          ? "Configured"
+                          : "Public-service mode (no private keys)",
+                      ],
+                      [
+                        "AI itineraries",
+                        caps?.ai
+                          ? "Provider configured; subject to quota"
+                          : "Map-based planning active; AI awaits backend setup",
+                      ],
+                      [
+                        "Pedestrian / cycling routes",
+                        caps?.routing
+                          ? configured
+                            ? "Backend configured; subject to quota"
+                            : "FOSSGIS public routing available"
+                          : "Public FOSSGIS routing available; HeiGIT optional",
+                      ],
+                      [
+                        "PixelID",
+                        authConfigured
+                          ? "Client configured; live sign-in needs verification"
+                          : "Shared PixelID email/password account available",
+                      ],
+                      [
+                        "Cloud saves",
+                        caps?.cloud
+                          ? "Backend configured"
+                          : "Shared PixelID private trip storage active",
+                      ],
+                      [
+                        "Travel pricing",
+                        "External searches and manual imports",
+                      ],
+                      ["Weather", "Open-Meteo; noncommercial free tier"],
+                    ].map(([k, v]) => (
+                      <tr key={k}>
+                        <td>{k}</td>
+                        <td>{v}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="fine">
+                  Map tiles: OpenStreetMap contributors. Public place search:
+                  Photon/Overpass. Routing: FOSSGIS/OSRM. Weather: Open-Meteo.
+                  Explicit searches send selected locations to these services;
+                  public services have no uptime guarantee. AI prompts and
+                  destination details are sent to the configured AI provider
+                  when you generate. Do not include private booking references
+                  in AI prompts. Gemini’s free tier may use inputs to improve
+                  products.
+                </p>
+                <a
+                  className="text-button"
+                  href="https://github.com/hellven73/pixeltrip#deployment"
+                >
+                  Setup, provider access & limitations{" "}
+                  <ArrowUpRight size={15} />
+                </a>
+              </>
+            )}
+            {modal === "login" && (
+              <>
+                <div className="eyebrow purple">YOUR PIXEL ACCOUNT</div>
+                <h2>Sign in to save across devices.</h2>
+                <p>
+                  Use an existing PixelID email and password. Your password goes
+                  directly to the shared PixelID Supabase service.
+                </p>
+                <form
+                  className="plan-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = new FormData(e.currentTarget);
+                    run("Signing in to PixelID", async () => {
+                      const u = await passwordSignIn(
+                        String(f.get("email")),
+                        String(f.get("password")),
+                      );
+                      setUser(u);
+                      setModal("");
+                      setMessage(
+                        "Signed in. Upload a trip explicitly to sync it.",
+                      );
+                    });
+                  }}
+                >
+                  <label>
+                    Email
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="username"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Password
+                    <input
+                      name="password"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                    />
+                  </label>
+                  <button className="primary" disabled={!!busy}>
+                    Sign in to PixelID
+                  </button>
+                </form>
+                <p className="fine">
+                  Social sign-in and account creation are managed in the{" "}
+                  <a
+                    href="https://hellven73.github.io/pixelid/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    PixelID account portal
+                  </a>
+                  . OAuth client integration remains available when configured.
+                </p>
+              </>
+            )}
+            {modal === "account" && (
+              <>
+                <h2>Your PixelID</h2>
+                <p>
+                  {user?.profile.name || user?.profile.email || "Signed in"}
+                </p>
+                <button
+                  className="secondary"
+                  onClick={() =>
+                    run("Signing out", async () => {
+                      if (authConfigured) await signOut();
+                      else await sharedSignOut();
+                      setUser(null);
+                      setModal("");
+                      setMessage("Signed out of PixelTrip.");
+                    })
+                  }
+                >
+                  Sign out of PixelTrip
+                </button>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
