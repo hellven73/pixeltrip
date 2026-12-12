@@ -164,6 +164,152 @@ async function catalog(destination, request, ctx) {
       ? curated
       : [];
 }
+export async function liveFlights(body, env) {
+  if (!env.SERPAPI_KEY)
+    return response(
+      {
+        error:
+          "Current fares are awaiting the site's SerpApi connection. Cached fare discovery remains available below.",
+      },
+      503,
+    );
+  const {
+    origin,
+    destination,
+    departure,
+    returnDate,
+    currency = "AUD",
+    adults = 1,
+    departureToken,
+    bookingToken,
+  } = body;
+  const date = (v) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(v || "") &&
+    Number.isFinite(Date.parse(v)) &&
+    new Date(v).toISOString().slice(0, 10) === v;
+  if (
+    !/^[A-Z]{3}$/.test(origin || "") ||
+    !/^[A-Z]{3}$/.test(destination || "") ||
+    origin === destination ||
+    !date(departure) ||
+    departure < new Date().toISOString().slice(0, 10) ||
+    (returnDate && (!date(returnDate) || returnDate < departure)) ||
+    !["AUD", "USD", "EUR", "GBP", "NZD", "JPY", "CAD", "SGD"].includes(
+      currency,
+    ) ||
+    !Number.isInteger(adults) ||
+    adults < 1 ||
+    adults > 9 ||
+    [departureToken, bookingToken].some(
+      (t) => t !== undefined && (typeof t !== "string" || t.length > 12000),
+    ) ||
+    (departureToken && bookingToken)
+  )
+    return response(
+      { error: "Choose valid airport codes, dates and 1–9 adults." },
+      400,
+    );
+  const params = new URLSearchParams({
+    engine: "google_flights",
+    departure_id: origin,
+    arrival_id: destination,
+    outbound_date: departure,
+    currency,
+    adults: String(adults),
+    type: returnDate ? "1" : "2",
+    hl: "en",
+    gl: "au",
+    no_cache: "true",
+    api_key: env.SERPAPI_KEY,
+  });
+  if (returnDate) params.set("return_date", returnDate);
+  if (departureToken) params.set("departure_token", departureToken);
+  if (bookingToken) params.set("booking_token", bookingToken);
+  const r = await fetch("https://serpapi.com/search.json?" + params, {
+    signal: AbortSignal.timeout(50000),
+  });
+  if (!r.ok)
+    return response(
+      {
+        error:
+          r.status === 429
+            ? "Current-fare provider quota reached. Try cached fare discovery below."
+            : "Current-fare provider unavailable. Try again later.",
+      },
+      503,
+    );
+  const data = await r.json();
+  if (data.error)
+    return response(
+      {
+        error:
+          "The provider could not quote this itinerary. Try different dates or airports.",
+      },
+      503,
+    );
+  const flights = [...(data.best_flights || []), ...(data.other_flights || [])]
+    .slice(0, 20)
+    .filter((f) => Number.isFinite(f.price) && f.price > 0)
+    .map((f) => ({
+      price: f.price,
+      duration: f.total_duration,
+      flights: (f.flights || []).map((x) => ({
+        airline: clean(x.airline, 100),
+        number: clean(x.flight_number, 30),
+        from: clean(x.departure_airport?.id, 3),
+        to: clean(x.arrival_airport?.id, 3),
+        departure: clean(x.departure_airport?.time, 30),
+        arrival: clean(x.arrival_airport?.time, 30),
+      })),
+      departureToken: clean(f.departure_token, 12000) || null,
+      bookingToken: clean(f.booking_token, 12000) || null,
+    }));
+  const options = [];
+  for (const row of (data.booking_options || []).slice(0, 30)) {
+    for (const part of ["together", "departing", "returning"]) {
+      const o = row[part];
+      if (!o || !Number.isFinite(o.price) || o.price <= 0) continue;
+      const br = o.booking_request;
+      let url;
+      try {
+        url = new URL(br?.url);
+      } catch {
+        continue;
+      }
+      if (
+        url.protocol !== "https:" ||
+        !["google.com", "www.google.com"].includes(url.hostname) ||
+        !url.pathname.startsWith("/travel/clk/")
+      )
+        continue;
+      const post = typeof br.post_data === "string" ? br.post_data : "";
+      if (post.length > 50000) continue;
+      options.push({
+        seller: clean(o.book_with, 150),
+        price: o.price,
+        currency,
+        part,
+        separateTickets: !!row.separate_tickets,
+        baggage: (o.baggage_prices || [])
+          .filter((x) => typeof x === "string")
+          .slice(0, 8),
+        url: url.href,
+        fields: post ? [...new URLSearchParams(post).entries()] : null,
+      });
+    }
+  }
+  return response({
+    flights,
+    options,
+    currency,
+    adults,
+    checkedAt: new Date().toISOString(),
+    phase: bookingToken ? "booking" : departureToken ? "return" : "outbound",
+    provider: "Google Flights via SerpApi",
+    notice:
+      "Fresh quote at the time checked, not a guaranteed checkout price. Confirm baggage, fees and availability with the seller. Booking buttons may redirect through Google to the seller.",
+  });
+}
 export async function flightPrices(body, env, request, ctx) {
   if (!env.TRAVELPAYOUTS_TOKEN)
     return response(
@@ -334,8 +480,12 @@ export default {
           provider: "Groq",
           mode: "ai-gateway",
           flights: !!env.TRAVELPAYOUTS_TOKEN,
+          liveFlights: !!env.SERPAPI_KEY,
         });
-      else if (path === "/flights" && request.method === "POST") {
+      else if (
+        ["/flights", "/live-flights"].includes(path) &&
+        request.method === "POST"
+      ) {
         if (!env.REQUEST_LIMITER) throw Error("Rate limiter unavailable");
         if (
           !(
@@ -350,9 +500,13 @@ export default {
           );
         else {
           const raw = await request.text();
-          if (raw.length > 2000)
+          if (raw.length > (path === "/live-flights" ? 30000 : 2000))
             out = response({ error: "Request too large." }, 413);
-          else out = await flightPrices(JSON.parse(raw), env, request, ctx);
+          else
+            out =
+              path === "/live-flights"
+                ? await liveFlights(JSON.parse(raw), env)
+                : await flightPrices(JSON.parse(raw), env, request, ctx);
         }
       } else {
         if (request.method !== "POST" || !["/intent", "/plan"].includes(path)) {

@@ -135,3 +135,9 @@ Official docs: https://travelpayouts.github.io/slate/ and https://support.travel
 This is the Data API, not the restricted live Flight Search API. It uses `/v2/prices/latest`, economy, one adult, explicit month/currency and journey type. Results are cached for 15 minutes; only provider-marked actual fares found in the past 48 hours with matching route/month are shown. These are indicative cached fares and may disappear or change. A return result displays its actual return date, which may differ from the itinerary. No flight booking or universal cheapest-price claim is made. Empty results do not imply sold-out flights. Search uses the existing native REQUEST_LIMITER, independently of AI allowance.
 
 Activation status: adapter implemented/tested; provider account/token and a live fare response still required.
+
+### Current flight quotes and seller booking links
+
+`POST /live-flights` uses SerpApi's Google Flights API with `no_cache=true`. Requires a production Cloudflare **Secret** `SERPAPI_KEY`. No key is requested from site visitors. Exact-date adult economy searches support outbound selection, return selection and seller booking options. Seller buttons preserve Google's returned redirect URL and POST fields to reach the booking site; they do not create a booking or collect payment. Separate-ticket prices are explicitly labelled. Search and booking-option calls consume provider quota; free SerpApi currently lists 250 searches/month. No paid plan or automatic billing is enabled by this code. Missing configuration/quota/provider failure produces an honest error and leaves cached discovery available.
+
+Provider docs: https://serpapi.com/google-flights-api and https://serpapi.com/google-flights-booking-options . Free plan: https://serpapi.com/pricing . Activation and live verification still require the account owner to sign up/sign in and connect their key. Current quotes can change at checkout.

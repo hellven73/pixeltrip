@@ -1,3 +1,4 @@
+import LiveFlightFares from "./LiveFlightFares";
 import FlightFares from "./FlightFares";
 import {
   sharedClient,
@@ -1926,7 +1927,12 @@ function App() {
                 />
               </label>
             </div>
-            {category === "Flights" && <FlightFares />}
+            {category === "Flights" && (
+              <>
+                <LiveFlightFares />
+                <FlightFares />
+              </>
+            )}
             <div className="provider-grid">
               {links.map((l: any) => (
                 <article className="provider" key={l.name}>
