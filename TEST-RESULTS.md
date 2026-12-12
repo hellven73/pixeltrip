@@ -3,7 +3,7 @@
 ## Current release
 
 - Strict TypeScript checks and production Vite build passed.
-- 19 core/backend/public-service tests passed.
+- 25 core/backend/public-service tests passed.
 - 12 browser cases passed: six flows each at desktop 1440×1000 and mobile 390×844.
 - UI coverage includes navigation/theme/command palette, responsive width, location markers and map zoom, route editing, budget calculations, local save/reload, itinerary editing, real JSON downloads, refusal of GPS export without geometry, provider errors, hotel-search parameters, unverified offer import, automatic mapped day-trip generation, path drawing, forecast rendering and GPX download.
 - PixelID email/password sign-in and explicit cloud upload are exercised with mocked Supabase Auth and REST responses. No real passwords or provider credentials are in test files.
@@ -33,3 +33,7 @@
 - Automated browser tests mock external providers for repeatability. They do not guarantee provider uptime or correctness; the live probes above are separate evidence.
 
 The GitHub workflow runs the build, core tests and browser suite before deployment. See README for service policies and remaining limits.
+
+## Standalone gateway deployment checks
+
+The main Worker entrypoint is now `worker/gateway.mjs`. Six additional gateway tests cover secret redaction in health responses, origin rejection, fail-closed native limit configuration, rate-limit rejection, grounded IDs/locks, server-side Groq authorization and a successful grounded AI plan using mocked upstream data. The frontend preserves public-service routes/weather and shared storage even with an AI endpoint configured. All 25 core checks and the 12 desktop/mobile cases passed after the transport change. Live AI still needs the private runtime secret.

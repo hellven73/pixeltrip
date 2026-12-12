@@ -367,7 +367,7 @@ function App() {
       setTab("plan");
       setMessage(
         result.planningMode === "map-based"
-          ? "Map-based itinerary created. AI is not connected; review each suggestion."
+          ? "Map-based itinerary created. AI generation was unavailable for this request; review each suggestion."
           : "Plan created from mapped places. Check availability before travelling.",
       );
     });
@@ -1839,7 +1839,7 @@ function App() {
                   <Cloud size={16} />
                   <span>
                     {caps
-                      ? `${caps.ai ? "AI connected" : "AI awaiting key"} · ${caps.routing ? (configured ? "Routing connected" : "Public routing available") : "Routing unavailable"}`
+                      ? `${caps.ai ? "AI key configured" : "AI awaiting key"} · ${caps.routing ? (configured ? "Routing connected" : "Public routing available") : "Routing unavailable"}`
                       : "Public maps, routing, weather and local trip storage available"}
                     <button
                       className="text-button"

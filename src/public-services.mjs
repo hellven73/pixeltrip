@@ -287,45 +287,7 @@ export async function publicPlan(body) {
   try {
     candidates = await nearby(center);
   } catch {}
-  if (
-    !candidates.length &&
-    Math.abs(center.lat + 33.87) < 0.2 &&
-    Math.abs(center.lon - 151.21) < 0.2
-  )
-    candidates = [
-      {
-        id: "curated/town-hall",
-        name: "Town Hall Station, Sydney",
-        lat: -33.8733,
-        lon: 151.2067,
-        category: "station",
-        source: "PixelTrip curated Sydney checkpoint",
-      },
-      {
-        id: "curated/darling-harbour",
-        name: "Darling Harbour",
-        lat: -33.8721,
-        lon: 151.1994,
-        category: "viewpoint",
-        source: "PixelTrip curated Sydney checkpoint",
-      },
-      {
-        id: "curated/barangaroo",
-        name: "Barangaroo Reserve",
-        lat: -33.8586,
-        lon: 151.2014,
-        category: "park",
-        source: "PixelTrip curated Sydney checkpoint",
-      },
-      {
-        id: "curated/dawes",
-        name: "Dawes Point, Harbour Bridge",
-        lat: -33.8523,
-        lon: 151.2107,
-        category: "viewpoint",
-        source: "PixelTrip curated Sydney checkpoint",
-      },
-    ];
+  if (!candidates.length) candidates = curatedPlaces(center);
   const result = assemblePlan(body, candidates, center);
   result.weather = await publicWeather(center).catch(() => null);
   return result;
@@ -415,4 +377,43 @@ export async function publicAPI(path, body = {}) {
   throw Error(
     "Cloud accounts and AI need the secure backend. Local trips and map-based planning work without an account.",
   );
+}
+
+export function curatedPlaces(center) {
+  if (Math.abs(center.lat + 33.87) < 0.2 && Math.abs(center.lon - 151.21) < 0.2)
+    return [
+      {
+        id: "curated/town-hall",
+        name: "Town Hall Station, Sydney",
+        lat: -33.8733,
+        lon: 151.2067,
+        category: "station",
+        source: "PixelTrip curated Sydney checkpoint",
+      },
+      {
+        id: "curated/darling-harbour",
+        name: "Darling Harbour",
+        lat: -33.8721,
+        lon: 151.1994,
+        category: "viewpoint",
+        source: "PixelTrip curated Sydney checkpoint",
+      },
+      {
+        id: "curated/barangaroo",
+        name: "Barangaroo Reserve",
+        lat: -33.8586,
+        lon: 151.2014,
+        category: "park",
+        source: "PixelTrip curated Sydney checkpoint",
+      },
+      {
+        id: "curated/dawes",
+        name: "Dawes Point, Harbour Bridge",
+        lat: -33.8523,
+        lon: 151.2107,
+        category: "viewpoint",
+        source: "PixelTrip curated Sydney checkpoint",
+      },
+    ];
+  return [];
 }

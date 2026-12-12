@@ -21,6 +21,14 @@ test.beforeEach(async ({ page }) => {
   await page.route(/routing\.openstreetmap\.de/, (r) =>
     r.fulfill({ status: 503, body: "Unavailable" }),
   );
+  await page.route("https://pixeltrip-api.wgrblx.workers.dev/**", (r) =>
+    r.fulfill({
+      status: r.request().url().endsWith("/health") ? 200 : 503,
+      json: r.request().url().endsWith("/health")
+        ? { ai: false, routing: false, cloud: false, places: true }
+        : { error: "AI deliberately disabled in public-mode tests" },
+    }),
+  );
   await page.goto("/");
 });
 test("home, navigation, palette and responsive layout", async ({ page }) => {

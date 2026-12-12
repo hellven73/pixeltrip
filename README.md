@@ -63,14 +63,14 @@ Authenticated users may select, insert, update and delete only rows whose owner 
 
 ## Optional AI backend
 
-The Cloudflare Worker in `worker/` supports Gemini/Groq generation, credentialed HeiGIT routing and optional private D1 trip storage. Its deployment is independent of GitHub Pages. No paid services are enabled.
+The standalone `worker/gateway.mjs` is the recommended Groq-only AI gateway. Its Cloudflare service is `pixeltrip-api` at https://pixeltrip-api.wgrblx.workers.dev. Its native REQUEST_LIMITER (20/min) and AI_LIMITER (2/min) bindings are configured. Private keys are runtime secrets only; no paid plan is enabled. The older `worker/index.mjs` remains an optional extended adapter with Gemini/HeiGIT/D1 support.
 
 ```sh
 npx wrangler deploy --config worker/wrangler.toml
 npx wrangler secret put GROQ_API_KEY --config worker/wrangler.toml
 ```
 
-Then set `VITE_API_URL` in the GitHub repository's Actions variables and rebuild. Without it, public-service map planning and shared PixelID cloud trips remain the active mode.
+The public endpoint is configured in `public/config.json`; `VITE_API_URL` can override it at build time. Public places/routes/weather/currency and shared PixelID storage continue to work independently of the gateway. If AI is missing, fails or is over quota, the client falls back to explicitly labelled map-based planning. A configured key is not considered a verified model connection until a live generation request succeeds.
 
 Server-only variables:
 
@@ -86,7 +86,7 @@ The dedicated Groq key created during setup was not connected because its one-ti
 
 GitHub Pages is enabled with **GitHub Actions** and the custom-domain field is empty. The workflow tests, builds and deploys `dist/` after pushes to main. Relative asset paths support `/pixeltrip/`.
 
-A PixelOS launcher is prepared at https://github.com/hellven73/pixelos/pull/1. It remains draft and is not yet deployed in PixelOS.
+The PixelOS launcher was merged through https://github.com/hellven73/pixelos/pull/1 and its test/build/deployment workflow passed. PixelTrip is available to install through PixelStore.
 
 ## Provider access audit
 

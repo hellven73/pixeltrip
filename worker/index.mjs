@@ -1,3 +1,4 @@
+import { curatedPlaces } from "../src/public-services.mjs";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { validateTrip } from "../src/core.mjs";
 const allowedModes = {
@@ -319,9 +320,10 @@ async function plan(body, env, request, ctx) {
     request,
     `poi-${center.lat}-${center.lon}`,
     3600,
-    () => nearby(center),
+    () => nearby(center).catch(() => []),
     ctx,
   );
+  if (!candidates.length) candidates.push(...curatedPlaces(center));
   if (!candidates.length)
     throw new ServiceError(
       "No mapped attractions were returned near this destination. Add checkpoints manually.",
@@ -398,10 +400,7 @@ async function identity(request, env) {
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin");
-    const allowed = (
-      env.ALLOWED_ORIGINS ||
-      "https://hellven73.github.io"
-    )
+    const allowed = (env.ALLOWED_ORIGINS || "https://hellven73.github.io")
       .split(",")
       .map((s) => s.trim());
     if (origin && !allowed.includes(origin))
