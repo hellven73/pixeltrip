@@ -1,3 +1,5 @@
+import { sharedTrips } from "./shared-account";
+import { publicAPI } from "./public-services.mjs";
 import type { Capabilities, Place, Trip } from "./types";
 const base = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const configured = Boolean(base);
@@ -7,10 +9,9 @@ export async function api<T = any>(
   body?: unknown,
   token?: string,
 ): Promise<T> {
-  if (!base)
-    throw Error(
-      "The planning service is not connected yet. Use manual planning and provider searches, or deploy the backend using the repository setup guide.",
-    );
+  if (!import.meta.env.VITE_PIXELID_CLIENT_ID && path === "/trips")
+    return sharedTrips((body as any)?.trip) as Promise<T>;
+  if (!base) return publicAPI(path, body || {}) as Promise<T>;
   const key = path + JSON.stringify(body) + Boolean(token);
   if (!token && pending.has(key)) return pending.get(key)!;
   const task = (async () => {

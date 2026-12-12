@@ -2,114 +2,91 @@
 
 **Anywhere. Any budget. One plan.**
 
-A standalone travel planning app for GitHub Pages and PixelOS. Production target: **https://hellven73.github.io/pixeltrip/**. This repository contains a working guest application and a separately deployable Cloudflare Worker. A repository commit does not configure DNS, GitHub Pages, OAuth registration or API credentials.
+Live site: https://hellven73.github.io/pixeltrip/
 
-## Implemented features
+PixelTrip runs on GitHub Pages. The core personal travel planner works without private API keys; an optional server-side AI gateway provides model-based generation when deployed.
 
-- Responsive purple Pixel branding, destination photography, light/dark themes, reduced-motion support, keyboard command palette and lazy-loaded Leaflet maps.
-- Guest trip editor; named trips, destination, dates, party size and a day-by-day itinerary. Add mapped or manually entered places, move activities using buttons or drag and drop, change periods/days, remove and lock visits.
-- Route builder with ordered checkpoints, circular routes, walking/running/cycling/driving, distance thresholds, device location with permission, map markers and calculated path geometry.
-- Natural-language intent extraction and itinerary refinement through the Worker when AI keys are configured. Suggestions select only actual OpenStreetMap location IDs returned by Overpass, with invalid IDs discarded and locked activities preserved. AI text is never used as geographic geometry, pricing or booking data.
-- Google Maps directions, route-only shared links, GPX/KML/GeoJSON path exports, JSON backup/import, all-day ICS calendar, browser print/PDF.
-- Expense ledger, per-person totals, budget progress and indicative Frankfurter currency conversion.
-- Travel checklist, journal, local saved trips and manual offer shortlist. Prices entered by users remain explicitly unverified, retain entered fees/conditions and an added-at timestamp, and can be sorted within currencies.
-- External provider searches for flights, lodging and transport, with category-specific fallbacks for parking, activities, cars and cruises. Supported parameters are encoded; Skyscanner is deliberately a generic search entry point rather than an undocumented prefilled URL.
-- Curated destination discovery and map. No invented affordability scores, ratings, availability or booking confirmations.
-- Optional PixelID authorization-code + PKCE connection using oidc-client-ts, session-scoped token storage, token revocation on app sign-out and explicit opt-in private cloud saves.
-- PWA manifest, service worker and offline access to previously loaded app assets and locally saved trip text. Map tiles are **not** bulk downloaded or cached for offline use.
+## Working features
+
+- Responsive light/dark interface, command palette, destination photography, PWA, offline local trip text and lazy-loaded Leaflet maps.
+- Explicit location/address search through Photon/OpenStreetMap with cached results. No background autocomplete or bulk place scraping.
+- Walking/running, cycling and driving routes use the matching FOSSGIS/OSRM network. The route displayed and exported is actual provider geometry. Checkpoints can be reordered, removed, entered manually or chosen from search. Circular routes and distance-limit warnings work. Running uses the pedestrian profile; duration is a walking-profile estimate.
+- Universal search recognises a bounded set of destination names and basic categories/date/party constraints without AI. Unknown destinations can be entered explicitly in the planner. A day-trip request creates mapped stops and calculates a walking path.
+- Automatic non-AI itineraries select real nearby OpenStreetMap POIs and arrange suggestions by proximity. Mapped opening hours remain unverified. When the community POI service is unavailable, Sydney can use the explicitly labelled curated harbour checkpoints. Other unavailable destinations fail clearly rather than inventing places. This mode is labelled map-based; it is not a conversational AI model.
+- Real current/hourly/7-day weather from Open-Meteo; indicative reference currency conversion from Frankfurter.
+- Editable daily visits, activity locks, expense ledger, equal per-person totals, budget progress, checklist and journal.
+- Local saved trips, JSON backups/import, route-only share links, actual GPX/KML/GeoJSON, all-day ICS and browser print/PDF.
+- External travel provider searches and manually imported offer comparisons. User-entered amounts are unverified. Flight/hotel availability, fare calendars and live cheapest-price rankings are not claimed.
+- Existing PixelID email/password sign-in through the same approved shared Supabase project used by PixelID. Social-only accounts are directed to the PixelID portal. Optional OIDC/PKCE support remains available with a registered OAuth client.
+- Explicit cloud upload/load uses a separate `pixeltrip_trips` table with owner-based RLS. Guest data is uploaded only when the user clicks upload. Local deletion does not delete a cloud copy.
 
 ## Quick start
 
 ```sh
 npm ci
-cp .env.example .env.local
 npm run dev
+npm test
+npm run build
+npx playwright install chromium
+npx playwright test
 ```
 
-`npm test` runs core/security/Worker contract checks. `npm run build` checks TypeScript and builds to `dist/`. `npx playwright install chromium && npx playwright test` runs desktop/mobile browser checks. On a machine with Chromium installed, use `CHROMIUM_PATH=/usr/bin/chromium npx playwright test`.
+No private API key is required for the core planner. Set frontend build variables only if overriding the deployed shared account project or adding the private AI backend. Never put private keys in `VITE_` variables.
+
+## Public data services and privacy
+
+| Service | Purpose | Operating conditions |
+| --- | --- | --- |
+| Photon | Explicit address/place search | Occasional personal queries; cached; no autocomplete polling |
+| Overpass | Nearby mapped attractions, parks and food places | Bounded query, timeout and cache; may be unavailable |
+| FOSSGIS OSRM | Foot, bike and car paths | Noncommercial reasonable use, at most one request/second per browser, attribution and map correction link |
+| Open-Meteo | Forecasts | Hosted free endpoint is noncommercial and quota-limited |
+| Frankfurter | Reference currencies | Indicative rates; payment fees and spreads excluded |
+
+These public services receive the locations explicitly searched or routed and have no uptime guarantee. Location permission is requested only by the current-location control. Map tiles are not bulk downloaded. A larger or commercial launch requires appropriately provisioned providers rather than treating community endpoints as unlimited infrastructure.
+
+## Accounts and cloud trips
+
+`src/shared-account.ts` contains the **public**, existing PixelID Supabase URL and publishable key. It has no service-role key. Passwords go directly to Supabase Auth through the official pinned SDK; PixelTrip does not save the password. The SDK stores its session in the origin-scoped `pixeltrip-pixelid` storage namespace and refreshes tokens. Sign-out affects this app's local session.
+
+The shared project is `lgnlijjtpwkqoavkddhb`. Its existing account tables are not queried or changed by PixelTrip. The new `public.pixeltrip_trips` table is separate. SQL for the applied schema is in `supabase/pixeltrip-trips.sql`.
+
+Authenticated users may select, insert, update and delete only rows whose owner equals `auth.uid()`. Anonymous access is not granted. Data are JSON-size-limited, and upserts use the composite owner/trip key. A transaction-based database probe confirmed an owner can read their test trip and another subject cannot; the probe was rolled back. UI sign-in/upload is covered by browser tests with mocked Auth/REST responses. A live login/upload round trip with the owner's credentials still needs user validation.
+
+| Optional public build variable | Purpose |
+| --- | --- |
+| `VITE_PIXELID_SUPABASE_URL` | Override shared PixelID Supabase project URL |
+| `VITE_PIXELID_SUPABASE_KEY` | Matching publishable key only |
+| `VITE_PIXELID_ISSUER` | Optional registered PixelID OIDC issuer |
+| `VITE_PIXELID_CLIENT_ID` | Optional public OAuth client ID |
+| `VITE_PIXELID_REDIRECT_URI` | Exact callback `https://hellven73.github.io/pixeltrip/` |
+
+## Optional AI backend
+
+The Cloudflare Worker in `worker/` supports Gemini/Groq generation, credentialed HeiGIT routing and optional private D1 trip storage. Its deployment is independent of GitHub Pages. No paid services are enabled.
+
+```sh
+npx wrangler deploy --config worker/wrangler.toml
+npx wrangler secret put GROQ_API_KEY --config worker/wrangler.toml
+```
+
+Then set `VITE_API_URL` in the GitHub repository's Actions variables and rebuild. Without it, public-service map planning and shared PixelID cloud trips remain the active mode.
+
+Server-only variables:
+
+- `GROQ_API_KEY` and/or `GEMINI_API_KEY` for AI.
+- Optional `HEIGIT_API_KEY` for credentialed geocoding/routing.
+- Optional `PIXELID_ISSUER`, `PIXELID_CLIENT_ID`, `PIXELID_PUBLISHABLE_KEY`, `PIXELID_AUDIENCE` plus the `DB` D1 binding for the Worker's OAuth-owned trip API. Direct shared-project cloud storage is used when no Worker URL is configured.
+
+The Worker validates AI-selected IDs against actual mapped POIs, has bounded provider fallback, timeouts, CORS and request rate-limit bindings. Models default to Gemini 2.5 Flash, Flash-Lite and Groq `openai/gpt-oss-20b`; account-specific free quotas apply. Credentials must be entered only into server-side secret storage, never GitHub source or frontend bundles.
+
+The dedicated Groq key created during setup was not connected because its one-time value was not retained by the browser clipboard. It must be revoked/replaced through an approved secure transfer before AI activation. No working AI connection is claimed from key creation alone.
 
 ## Deployment
 
-### 1. Static frontend
+GitHub Pages is enabled with **GitHub Actions** and the custom-domain field is empty. The workflow tests, builds and deploys `dist/` after pushes to main. Relative asset paths support `/pixeltrip/`.
 
-1. In this repository's **Settings → Pages**, choose **GitHub Actions** as the source. The included workflow builds, runs tests and deploys `dist/` on pushes to main. A Pages deployment requires this repository setting and may fail until it is enabled.
-2. Leave the custom domain empty. The site is served at **https://hellven73.github.io/pixeltrip/**; no DNS changes or CNAME file are needed.
-3. In **Settings → Secrets and variables → Actions → Variables**, add the public frontend settings below. Re-run the workflow after changing them. None are private API keys.
-
-| Frontend variable | Value |
-| --- | --- |
-| `VITE_API_URL` | Your deployed Worker HTTPS URL, without a trailing slash |
-| `VITE_PIXELID_ISSUER` | PixelID Supabase issuer, e.g. `https://PROJECT.supabase.co/auth/v1` |
-| `VITE_PIXELID_CLIENT_ID` | Registered public OAuth client ID for PixelTrip |
-| `VITE_PIXELID_REDIRECT_URI` | `https://hellven73.github.io/pixeltrip/`, register this exact callback in PixelID |
-
-The relative Vite base and hash-based route sharing work on `https://hellven73.github.io/pixeltrip/` without a custom domain. Register the exact staging callback separately when using it. Never use localhost as a production callback. The frontend validates callback host and HTTPS.
-
-### 2. Worker APIs
-
-Use your own Cloudflare account on a free plan; no billing upgrades are required by this code.
-
-```sh
-npx wrangler deploy --config worker/wrangler.toml
-npx wrangler secret put GEMINI_API_KEY --config worker/wrangler.toml
-npx wrangler secret put HEIGIT_API_KEY --config worker/wrangler.toml
-```
-
-Optionally add `GROQ_API_KEY`. Set secrets with Wrangler prompts; never commit them or prefix them with `VITE_`. The Worker uses the current HeiGIT routes, `/openrouteservice/v2/directions/.../geojson` and `/pelias/v1/search`, rather than the retired openrouteservice.org host.
-
-Rate limiter bindings in wrangler.toml are required: 20 data requests/minute and 2 AI operations/minute per client IP, per Cloudflare location. Universal search uses one intent operation and one generation operation. These are approximate, local abuse controls; they do not enforce a global provider budget. Keep providers on free tiers and set provider quotas/spend limits. New namespaces must not collide with other Workers in your account. Worker request sizes, route checkpoint counts, AI plan length and cloud record sizes are bounded. Health flags indicate configuration, not a successful live round trip.
-
-Endpoints:
-
-| Endpoint | Purpose | Required secret/service |
-| --- | --- | --- |
-| `GET /health` | Configuration capabilities | None |
-| `POST /places` | Explicit geocoding; no autocomplete requests | HeiGIT key for addresses; Open-Meteo city-only fallback |
-| `POST /intent` | Structured intent, destination and constraint extraction | Gemini or Groq |
-| `POST /plan` | AI choice from actual nearby OSM POIs + forecast | Gemini or Groq, Overpass, geocoder |
-| `POST /route` | Real path geometry and provider duration/distance | `HEIGIT_API_KEY` |
-| `POST /weather` | Current, hourly and 7-day daily weather | Open-Meteo, no key for noncommercial use |
-| `POST /currency` | ECB-based indicative conversion | Frankfurter, supported currencies only |
-| `GET/POST/DELETE /trips` | Private per-user cloud trip storage | D1 + configured PixelID |
-
-AI defaults are `gemini-2.5-flash`, then `gemini-2.5-flash-lite`, then optional Groq `openai/gpt-oss-20b`. Model IDs can be overridden server-side. Availability and free quotas depend on your provider account and region; provider errors fail safely. No paid model is enabled automatically. The gateway has bounded provider fallback, timeouts, output validation, data caching and request deduplication. Streaming, a general-purpose tool-calling agent and automatic backoff/retries are not implemented in this release. Public geographic/weather results are edge-cached, while AI prompts, authorization and private cloud results are never cached.
-
-### 3. PixelID and cloud storage
-
-Inspected upstream `hellven73/pixelid/docs/INTEGRATION.md`, `sdk/index.ts`, `src/client.ts`, plus PixelOS's registry and ecosystem integration. PixelID requires an operator-approved public OAuth client; the portal does not provision clients automatically. Use authorization code + PKCE, token endpoint authentication method `none`, exact HTTPS callbacks and `openid profile email` scopes. Enable the upstream PixelID OAuth server and consent UI first. A live OAuth round trip has **not** been tested without that registration.
-
-The frontend uses oidc-client-ts with the upstream contract. It does not treat an ID token as an API access token, copy account portal storage, or request PixelID private account tables. Guest data is not uploaded until the user clicks upload.
-
-For cloud saves:
-
-```sh
-npx wrangler d1 create pixeltrip
-```
-
-Add the returned binding to `worker/wrangler.toml`:
-
-```toml
-[[d1_databases]]
-binding = "DB"
-database_name = "pixeltrip"
-database_id = "YOUR_RETURNED_DATABASE_ID"
-```
-
-```sh
-npx wrangler d1 execute pixeltrip --remote --file worker/schema.sql --config worker/wrangler.toml
-npx wrangler secret put PIXELID_ISSUER --config worker/wrangler.toml
-npx wrangler secret put PIXELID_CLIENT_ID --config worker/wrangler.toml
-npx wrangler secret put PIXELID_PUBLISHABLE_KEY --config worker/wrangler.toml
-npx wrangler deploy --config worker/wrangler.toml
-```
-
-`PIXELID_AUDIENCE` defaults to `authenticated`. Use your issuer's actual API access-token audience. Worker validation requires ES256/RS256 signature via issuer JWKS, exact issuer/audience, expected `client_id`, `role=authenticated`, expiry, and a live Supabase `/user` check. Confirm these claims against your registered client's staging access token before enabling cloud UI. Cloud D1 records are scoped by verified issuer + subject in every SQL query; access uses prepared statements. Cloud records are limited to 50 per account, 500 KB per trip. `DELETE /trips?id=TRIP_ID` deletes only the authenticated owner's record. Local deletion does not delete an uploaded cloud copy.
-
-`ALLOWED_ORIGINS` must contain exact frontend origins (no paths). Do not add wildcards. Add `http://localhost:5173` explicitly for local Worker testing only. CORS is not authentication; public AI endpoints require free-tier quotas and abuse monitoring before wider launch.
-
-### 4. PixelOS launch
-
-`public/pixelos-app.json` provides launch URL, icon, capabilities and authentication metadata. Open the standalone HTTPS app through PixelOS's browser or an external window. OAuth should run externally when browser embedding prevents redirects or storage access. The PixelOS registry integration is prepared as draft PR https://github.com/hellven73/pixelos/pull/1. It adds PixelTrip to PixelStore and uses the existing ecosystem launcher. The three changed modules passed strict TypeScript compilation; the full PixelOS suite has not been run. Keep the PR draft until PixelTrip's GitHub Pages site is live; PixelOS has not been redeployed.
+A PixelOS launcher is prepared at https://github.com/hellven73/pixelos/pull/1. It remains draft and is not yet deployed in PixelOS.
 
 ## Provider access audit
 
@@ -136,25 +113,15 @@ Checked against official documentation on 12 December 2026. Provider conditions 
 | Groq | Account-specific request/token limits; no unlimited allowance. | https://console.groq.com/docs/rate-limits |
 | Frankfurter | Reference exchange rates, not a real-time FX trading or payment quote. | https://frankfurter.dev/ |
 
-## Remaining limitations
 
-This release implements the guest planning foundation and credential-gated backend; it is not the complete three-phase product described in the brief.
+## Remaining limits
 
-- Live price feeds, verified cheapest/fastest/best-value sorting, fare calendars, nearby-airport/multi-city pricing, live hotel availability, price history and alerts are not implemented. External providers handle their filters. No price estimates or fake inventory are shown.
-- AI itineraries use POIs within 7 km of one geocoded destination, not a global multi-city optimiser. They have no verified opening-hour or transport schedule solver. Periods are suggestions, not timed bookings; OSM hours are explicitly unverified. Destination ambiguity needs user review.
-- Routes follow the user's checkpoint order. Distance overages are flagged; automated scenic detours, alternative route ranking, accessibility guarantees, elevation profiles and public/mixed-transport schedules are not implemented. Routing depends on mapped network quality.
-- Full itinerary generation supports 1–14 days; the manual editor supports up to 30. Lock retention fails clearly if a locked place is no longer available in the mapped candidate set.
-- Forecasts show the next 7 days, not historical or far-future travel dates. Weather failures do not block an otherwise valid itinerary. No guaranteed seasonal event or holiday database is connected.
-- Explore is a curated gallery/map, not budget-ranked live discovery. Budget amounts are entered by users; there are no fabricated savings projections. Expense splitting is equal per-person only.
-- No collaborative editing, notifications, QR generation, personalised ranking, airport transfers, reservations, external email import or payment flow. No background jobs or paid services are activated.
-- Local guest saves are per browser, not automatically cross-device. Clear browser storage removes them; export JSON for backups. Cloud sync is explicit, not automatic conflict resolution. Live OAuth and deployed cloud/AI/routing round trips require your credentials and registration.
-- Service worker keeps previously loaded application assets and saved text available offline. Photos, routing, provider searches, live map tiles, forecasts and AI require a connection.
-- Leaflet map layers are capped by the planner's checkpoint limit; clustering is not needed at this scale. Fullscreen map mode is not implemented.
+- Prices and bookings remain on provider websites; no live pricing feed or booking confirmation is fabricated. Supplier partner access is a separate dependency.
+- Map-based drafts do not guarantee opening hours, accessibility, seasonal events, optimal schedules or minimum total distance. Review all stops and path distance. Nearby data are bounded to one destination.
+- Full AI conversation, streaming, multi-city optimisation, collaborative editing, price alerts and notification jobs remain unavailable until implemented and provisioned. These are not represented as completed features.
+- Public providers can fail or throttle. Offline mode preserves previously loaded app assets and saved trip text/geometry, not live map tiles, provider searches or weather.
+- Shared PixelID email/password and private storage are configured and schema-tested; live owner sign-in requires their credentials. Social sign-in is not implemented in the direct shared-project form.
 
 ## Validation
 
-See `TEST-RESULTS.md` for the checks actually run and the limits of mocked provider tests. Credentials and deployment were not available during the initial implementation, so a configured flag must never be described as a verified working live integration.
-
-## Current deployment status
-
-The first GitHub Actions run passed dependency installation, all 14 core checks, TypeScript/Vite build, all 8 desktop/mobile browser checks and artifact upload. Pages deployment returned HTTP 404 with GitHub’s explicit instruction to enable Pages. In Settings → Pages, choose GitHub Actions, then re-run the failed deploy job or push a new commit. The browser session available during setup was signed out, so repository Pages settings could not be changed. No live site or custom-domain deployment is claimed.
+See `TEST-RESULTS.md` for actual test counts, live provider probes and the boundary between mocked tests and live integrations.

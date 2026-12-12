@@ -1,16 +1,35 @@
-# PixelTrip validation
+# PixelTrip validation — 12 December 2026
 
-Validated 12 December 2026 in the implementation workspace.
+## Current release
 
-- `npm run build`: passed strict TypeScript checks and production Vite build.
-- `npm test`: 14 passed. Covers route geometry export, XML escaping, calendar rollover, checkpoint sharing without private fields, trip import validation, HTTPS link validation, booking parameter encoding, AI grounding and locks, route bounds, origin denial, missing credentials, unauthenticated cloud access, malformed JSON, rate limits, current HeiGIT routing adapter, AI fallback and weather-failure tolerance.
-- `CHROMIUM_PATH=/tmp/chromium npx playwright test`: 8 passed across desktop (1440 × 1000) and mobile (390 × 844). Covers home/navigation/palette/theme and viewport overflow; manual route, four rendered Leaflet checkpoint markers, map zoom and budget editing; local save and reload; manual itinerary entries; actual JSON download; refusal to export GPS geometry without a path; missing-backend messaging; hotel search parameters and unverified offer imports.
-- Browser network requests for photos, fonts and map tiles were intercepted during automated UI tests, so those checks do not prove public provider availability.
-- AI, routing and failure tests use mocked upstream responses. No API credentials, registered OAuth client, D1 database or deployed Worker were available, so live AI generation, OAuth sign-in, cloud ownership round trips and paid/partner pricing have not been verified.
-- The system Chromium wrapper had no executable and the standard Playwright browser download was denied. A temporary npm-distributed Chromium executable supplied the successful browser runs; it is not a project dependency.
+- Strict TypeScript checks and production Vite build passed.
+- 19 core/backend/public-service tests passed.
+- 12 browser cases passed: six flows each at desktop 1440×1000 and mobile 390×844.
+- UI coverage includes navigation/theme/command palette, responsive width, location markers and map zoom, route editing, budget calculations, local save/reload, itinerary editing, real JSON downloads, refusal of GPS export without geometry, provider errors, hotel-search parameters, unverified offer import, automatic mapped day-trip generation, path drawing, forecast rendering and GPX download.
+- PixelID email/password sign-in and explicit cloud upload are exercised with mocked Supabase Auth and REST responses. No real passwords or provider credentials are in test files.
+- Core tests cover source-grounded activities and locks, correct foot routing graph, invalid coordinates, safe share links, XML escaping, calendar rollover, HTTPS links, backend origin/auth/rate-limit failures and AI provider fallback.
 
-Re-run tests after setting deployment variables. Verify a real OAuth round trip, expired/revoked sessions, separate-user cloud isolation, actual provider routing and map interactions before considering those services production-ready. GitHub Actions includes build, core checks and the desktop/mobile browser suite.
+## Live checks
 
-GitHub Actions independently passed the original 14 core checks, build and 8 UI cases, including artifact upload. Deployment failed with HTTP 404 and the explicit message to enable GitHub Pages. The final UI-test refinement additionally checks rendered map markers and zoom, and stubs configured backend errors for deterministic CI. Local rerun: 8/8 passed.
+- Photon returned Sydney matches with CORS enabled.
+- FOSSGIS pedestrian routing returned an actual 875.2 m path between the Town Hall and Darling Harbour checkpoints, with CORS enabled.
+- Open-Meteo returned Sydney's current temperature with CORS enabled.
+- A live automatic map-based Sydney plan produced Darling Harbour → Barangaroo Reserve → Dawes Point, Harbour Bridge. The public routing service returned a 3,456.6 m foot path with 218 geometry points and the weather request succeeded.
+- The community POI service returned no usable result during this check, so the Sydney result used explicitly labelled curated checkpoints; no restaurant, opening-hour or event claim was invented. Public-service failures remain possible.
 
-PixelOS draft PR https://github.com/hellven73/pixelos/pull/1: strict TypeScript compilation passed for the three changed integration modules and their existing links dependency. Full PixelOS tests/deployment are pending.
+## Database checks
+
+- Inspected the existing shared PixelID/PixelFlow Supabase project before adding the separate `public.pixeltrip_trips` table.
+- Applied owner-based SELECT/INSERT/UPDATE/DELETE RLS policies and revoked anonymous table access.
+- A database transaction inserted a test row, verified the owner could read it, verified another subject saw zero rows, then rolled the transaction back. Result: `owner_read_passed_cross_user_denied_rolled_back`.
+- A subsequent security advisor check reported the existing project-level leaked-password-protection warning; it reported no new table-policy warning. Unrelated auth settings were not changed.
+- A live owner login/upload from the deployed app is still unverified without the user's credentials.
+
+## Still unverified or unavailable
+
+- AI is not active without a deployed secure gateway and configured runtime key. A created Groq key is not the same as a connected service; its one-time clipboard transfer did not succeed.
+- Cloudflare account access and secure key replacement remain setup steps. No private API key was committed or embedded in the frontend.
+- No live Skyscanner/Booking.com price feed, booking engine, collaboration, price-alert worker or unrestricted public-service capacity is claimed.
+- Automated browser tests mock external providers for repeatability. They do not guarantee provider uptime or correctness; the live probes above are separate evidence.
+
+The GitHub workflow runs the build, core tests and browser suite before deployment. See README for service policies and remaining limits.

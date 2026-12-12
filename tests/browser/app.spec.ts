@@ -18,6 +18,9 @@ test.beforeEach(async ({ page }) => {
       }),
     }),
   );
+  await page.route(/routing\.openstreetmap\.de/, (r) =>
+    r.fulfill({ status: 503, body: "Unavailable" }),
+  );
   await page.goto("/");
 });
 test("home, navigation, palette and responsive layout", async ({ page }) => {
@@ -63,7 +66,7 @@ test("manual route, budget, save and restore", async ({ page }) => {
   await page.getByRole("button", { name: "Route builder" }).click();
   await expect(page.getByText("Town Hall Station, Sydney")).toBeVisible();
 });
-test("manual activity and exports work; missing backend gives clear error", async ({
+test("manual activity and exports work; provider failure gives clear error", async ({
   page,
 }) => {
   await page.getByRole("button", { name: "Plan a day out" }).click();
@@ -83,7 +86,9 @@ test("manual activity and exports work; missing backend gives clear error", asyn
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Route builder" }).click();
   await page.getByRole("button", { name: "Calculate route" }).click();
-  await expect(page.getByRole("alert")).toContainText("not connected");
+  await expect(page.getByRole("alert")).toContainText(
+    "provider is unavailable",
+  );
 });
 test("hotel searches retain fields and manual offers are clearly labelled", async ({
   page,
@@ -100,4 +105,173 @@ test("hotel searches retain fields and manual offers are clearly labelled", asyn
   await page.getByLabel("Total amount").fill("120");
   await page.getByRole("button", { name: "Add to comparison" }).click();
   await expect(page.getByText("Manually imported · unverified")).toBeVisible();
+});
+test("automatic mapped itinerary, route, weather and GPS export work without keys", async ({
+  page,
+}) => {
+  await page.route(/photon\.komoot\.io/, (r) =>
+    r.fulfill({
+      json: {
+        features: [
+          {
+            properties: {
+              osm_type: "N",
+              osm_id: 1,
+              name: "Sydney",
+              country: "Australia",
+            },
+            geometry: { coordinates: [151.2, -33.86] },
+          },
+        ],
+      },
+    }),
+  );
+  await page.route(/overpass-api\.de/, (r) =>
+    r.fulfill({
+      json: {
+        elements: [
+          {
+            id: 11,
+            type: "node",
+            lat: -33.86,
+            lon: 151.2,
+            tags: { name: "Mapped Park", leisure: "park" },
+          },
+          {
+            id: 12,
+            type: "node",
+            lat: -33.861,
+            lon: 151.201,
+            tags: { name: "Mapped Museum", tourism: "museum" },
+          },
+          {
+            id: 13,
+            type: "node",
+            lat: -33.862,
+            lon: 151.202,
+            tags: { name: "Mapped Cafe", amenity: "cafe" },
+          },
+        ],
+      },
+    }),
+  );
+  await page.route(/api\.open-meteo\.com/, (r) =>
+    r.fulfill({
+      json: {
+        timezone: "Australia/Sydney",
+        current: { temperature_2m: 24, time: "2026-12-12T12:00" },
+        daily: {
+          time: ["2026-12-12"],
+          temperature_2m_max: [27],
+          precipitation_probability_max: [10],
+          sunrise: ["2026-12-12T05:30"],
+          sunset: ["2026-12-12T20:00"],
+          uv_index_max: [9],
+        },
+      },
+    }),
+  );
+  await page.route(/routing\.openstreetmap\.de/, (r) =>
+    r.fulfill({
+      json: {
+        code: "Ok",
+        waypoints: [{ distance: 1 }, { distance: 1 }, { distance: 1 }],
+        routes: [
+          {
+            geometry: {
+              coordinates: [
+                [151.2, -33.86],
+                [151.201, -33.861],
+                [151.202, -33.862],
+              ],
+            },
+            distance: 1500,
+            duration: 1200,
+          },
+        ],
+      },
+    }),
+  );
+  await page
+    .getByRole("textbox", { name: "Describe your trip" })
+    .fill("Plan a scenic walk in Sydney with parks and food");
+  await page.getByRole("button", { name: "Let’s plan it" }).click();
+  await expect(page.getByText("1.50 km")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".leaflet-overlay-pane path")).toBeVisible();
+  await expect(page.getByText("Australia/Sydney")).toBeVisible();
+  await page.getByRole("button", { name: "Export & share" }).click();
+  const dl = page.waitForEvent("download");
+  await page.getByRole("button", { name: "GPX route" }).click();
+  expect((await dl).suggestedFilename()).toBe("pixeltrip-route.gpx");
+});
+test("PixelID login and explicit cloud upload use the shared account service", async ({
+  page,
+}) => {
+  const payload = {
+    sub: "00000000-0000-0000-0000-000000000002",
+    role: "authenticated",
+    aud: "authenticated",
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  };
+  const token =
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString(
+      "base64url",
+    ) +
+    "." +
+    Buffer.from(JSON.stringify(payload)).toString("base64url") +
+    ".test-signature";
+  const account = {
+    id: payload.sub,
+    aud: "authenticated",
+    role: "authenticated",
+    email: "test@example.invalid",
+    app_metadata: { provider: "email", providers: ["email"] },
+    user_metadata: {},
+    created_at: "2026-12-12T00:00:00Z",
+  };
+  await page.route("**/auth/v1/token?grant_type=password", (r) =>
+    r.fulfill({
+      json: {
+        access_token: token,
+        token_type: "bearer",
+        expires_in: 3600,
+        expires_at: payload.exp,
+        refresh_token: "test-refresh",
+        user: account,
+      },
+    }),
+  );
+  await page.route("**/auth/v1/user", (r) => r.fulfill({ json: account }));
+  let uploaded = false;
+  await page.route("**/rest/v1/pixeltrip_trips*", (r) => {
+    if (r.request().method() === "POST") {
+      uploaded = true;
+      const body = r.request().postDataJSON();
+      expect(body.owner).toBe(account.id);
+      expect(body.data.places.length).toBe(4);
+    }
+    return r.fulfill({
+      status: r.request().method() === "POST" ? 201 : 200,
+      json: [],
+    });
+  });
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("Email", { exact: true }).fill("test@example.invalid");
+  await page.getByLabel("Password", { exact: true }).fill("test-password");
+  await page
+    .getByRole("button", { name: "Sign in to PixelID", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "My account", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Plan a day out" }).click();
+  await nav(page, "My trips");
+  await page
+    .getByRole("button", { name: "Upload current trip", exact: true })
+    .click();
+  await expect(
+    page.getByText("Current trip uploaded to your private cloud storage."),
+  ).toBeVisible();
+  expect(uploaded).toBe(true);
 });

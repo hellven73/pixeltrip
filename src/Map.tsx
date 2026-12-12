@@ -20,7 +20,7 @@ export default function TripMap({
     );
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Routes: <a href="https://routing.openstreetmap.de/about.html">FOSSGIS/OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap">Fix the map</a>',
       maxZoom: 19,
     }).addTo(m);
     map.current = m;

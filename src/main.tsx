@@ -1,3 +1,10 @@
+import {
+  sharedClient,
+  sharedSession,
+  passwordSignIn,
+  sharedSignOut,
+  asUser,
+} from "./shared-account";
 import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -53,7 +60,10 @@ import {
 import "./style.css";
 const TripMap = lazy(() => import("./Map"));
 const uuid = () => crypto.randomUUID();
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 const sydney: Place[] = [
   {
     id: "townhall",
@@ -224,10 +234,9 @@ function App() {
     localStorage.setItem("pixeltrip-theme", dark ? "dark" : "light");
   }, [dark]);
   useEffect(() => {
-    if (configured)
-      capabilities()
-        .then(setCaps)
-        .catch(() => setCaps(null));
+    capabilities()
+      .then(setCaps)
+      .catch(() => setCaps(null));
     const shared = parseShared(location.hash);
     if (shared) {
       setTrip((t) => ({ ...t, name: shared.name, places: shared.places }));
@@ -243,6 +252,15 @@ function App() {
           .finally(() => history.replaceState({}, "", location.pathname));
       else m.getUser().then((u) => setUser(u && !u.expired ? u : null));
     }
+    if (!authConfigured)
+      sharedSession()
+        .then(setUser)
+        .catch(() => {});
+    const {
+      data: { subscription },
+    } = sharedClient.auth.onAuthStateChange((_event, session) => {
+      if (!authConfigured) setUser(asUser(session));
+    });
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
@@ -256,7 +274,10 @@ function App() {
     document.addEventListener("keydown", onKey);
     if ("serviceWorker" in navigator && import.meta.env.PROD)
       navigator.serviceWorker.register("./sw.js").catch(() => {});
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      subscription.unsubscribe();
+    };
   }, []);
   useEffect(() => {
     try {
@@ -345,20 +366,14 @@ function App() {
       setWeather(result.weather);
       setTab("plan");
       setMessage(
-        "Plan created from mapped places. Check availability before travelling.",
+        result.planningMode === "map-based"
+          ? "Map-based itinerary created. AI is not connected; review each suggestion."
+          : "Plan created from mapped places. Check availability before travelling.",
       );
     });
   }
   async function universal() {
     if (!prompt.trim()) return;
-    if (!configured) {
-      go("planner");
-      setTab("plan");
-      setMessage(
-        "Review your destination and dates, then create a plan. AI requires the planning backend.",
-      );
-      return;
-    }
     let intent: any = null;
     await run("Understanding your trip", async () => {
       intent = await api("/intent", { prompt });
@@ -383,8 +398,45 @@ function App() {
     if (intent.intent === "route") {
       go("planner");
       setTab("route");
-      setQuery(intent.destination || next.destination);
-      setMessage("Add your must-see checkpoints, then calculate the route.");
+      await run(
+        "Finding places and calculating your day-trip path",
+        async () => {
+          const result = await api("/plan", {
+            prompt,
+            destination: next.destination,
+            days: 1,
+            start: next.start,
+            travellers: next.travellers,
+            budget: next.budget,
+            currency: next.currency,
+            locked: [],
+          });
+          if (result.places.length < 2)
+            throw Error(
+              "Not enough mapped stops for a route. Search and add checkpoints manually.",
+            );
+          const path = await api("/route", {
+            places: result.places,
+            mode: "walking",
+            circular: false,
+            maxDistance,
+          });
+          update({
+            name: result.name,
+            destination: next.destination,
+            days: 1,
+            activities: result.activities,
+            places: result.places,
+            route: path,
+          });
+          setMode("walking");
+          setCircular(false);
+          setWeather(result.weather);
+          setMessage(
+            "Day-trip path calculated from mapped locations. Review stops and distance before heading out.",
+          );
+        },
+      );
       return;
     }
     await generate(prompt, next);
@@ -526,7 +578,8 @@ function App() {
                   setModal("account");
                   return;
                 }
-                await auth().signinRedirect();
+                if (authConfigured) await auth().signinRedirect();
+                else setModal("login");
               })
             }
           >
@@ -1786,8 +1839,8 @@ function App() {
                   <Cloud size={16} />
                   <span>
                     {caps
-                      ? `${caps.ai ? "AI connected" : "AI awaiting key"} · ${caps.routing ? "Routing connected" : "Routing awaiting key"}`
-                      : "Manual planning and external provider searches available"}
+                      ? `${caps.ai ? "AI connected" : "AI awaiting key"} · ${caps.routing ? (configured ? "Routing connected" : "Public routing available") : "Routing unavailable"}`
+                      : "Public maps, routing, weather and local trip storage available"}
                     <button
                       className="text-button"
                       onClick={() => setModal("services")}
@@ -1898,10 +1951,10 @@ function App() {
             </div>
             <div className="notice">
               <span>
-                Live price feeds are not connected. Flexible dates, baggage,
-                amenities and availability filters are available on provider
-                sites. PixelTrip does not claim a cheapest offer without
-                verified price data.
+                Compare current offers on the provider’s site. Flexible dates,
+                baggage, amenities and availability filters are available on
+                provider sites. PixelTrip does not claim a cheapest offer
+                without verified price data.
               </span>
             </div>
             <div className="section-heading">
@@ -1977,8 +2030,8 @@ function App() {
                 <div className="eyebrow purple">YOUR PLANS, TOGETHER</div>
                 <h1>Good things ahead.</h1>
                 <p>
-                  Trips saved on this device. Cloud sync requires a connected
-                  PixelID account and backend.
+                  Trips saved on this device. Sign in with your PixelID account
+                  to upload or load private cloud trips.
                 </p>
               </div>
               <div className="actions">
@@ -2543,40 +2596,41 @@ function App() {
                     {[
                       [
                         "Planning backend",
-                        configured ? "Configured" : "Not deployed",
+                        configured
+                          ? "Configured"
+                          : "Public-service mode (no private keys)",
                       ],
                       [
                         "AI itineraries",
                         caps?.ai
                           ? "Provider configured; subject to quota"
-                          : "Needs Gemini or Groq key",
+                          : "Map-based planning active; AI awaits backend setup",
                       ],
                       [
                         "Pedestrian / cycling routes",
                         caps?.routing
-                          ? "HeiGIT configured; subject to quota"
-                          : "Needs HeiGIT API key",
+                          ? configured
+                            ? "Backend configured; subject to quota"
+                            : "FOSSGIS public routing available"
+                          : "Public FOSSGIS routing available; HeiGIT optional",
                       ],
                       [
                         "PixelID",
                         authConfigured
                           ? "Client configured; live sign-in needs verification"
-                          : "Needs registered OAuth client",
+                          : "Shared PixelID email/password account available",
                       ],
                       [
                         "Cloud saves",
                         caps?.cloud
                           ? "Backend configured"
-                          : "Needs D1 and PixelID backend config",
+                          : "Shared PixelID private trip storage active",
                       ],
                       [
                         "Travel pricing",
                         "External searches and manual imports",
                       ],
-                      [
-                        "Weather",
-                        "Open-Meteo via backend; noncommercial free tier",
-                      ],
+                      ["Weather", "Open-Meteo; noncommercial free tier"],
                     ].map(([k, v]) => (
                       <tr key={k}>
                         <td>{k}</td>
@@ -2586,11 +2640,14 @@ function App() {
                   </tbody>
                 </table>
                 <p className="fine">
-                  Map tiles: OpenStreetMap contributors. Weather: Open-Meteo. AI
-                  prompts and destination details are sent to the configured AI
-                  provider when you generate. Do not include private booking
-                  references in AI prompts. Gemini’s free tier may use inputs to
-                  improve products.
+                  Map tiles: OpenStreetMap contributors. Public place search:
+                  Photon/Overpass. Routing: FOSSGIS/OSRM. Weather: Open-Meteo.
+                  Explicit searches send selected locations to these services;
+                  public services have no uptime guarantee. AI prompts and
+                  destination details are sent to the configured AI provider
+                  when you generate. Do not include private booking references
+                  in AI prompts. Gemini’s free tier may use inputs to improve
+                  products.
                 </p>
                 <a
                   className="text-button"
@@ -2599,6 +2656,67 @@ function App() {
                   Setup, provider access & limitations{" "}
                   <ArrowUpRight size={15} />
                 </a>
+              </>
+            )}
+            {modal === "login" && (
+              <>
+                <div className="eyebrow purple">YOUR PIXEL ACCOUNT</div>
+                <h2>Sign in to save across devices.</h2>
+                <p>
+                  Use an existing PixelID email and password. Your password goes
+                  directly to the shared PixelID Supabase service.
+                </p>
+                <form
+                  className="plan-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const f = new FormData(e.currentTarget);
+                    run("Signing in to PixelID", async () => {
+                      const u = await passwordSignIn(
+                        String(f.get("email")),
+                        String(f.get("password")),
+                      );
+                      setUser(u);
+                      setModal("");
+                      setMessage(
+                        "Signed in. Upload a trip explicitly to sync it.",
+                      );
+                    });
+                  }}
+                >
+                  <label>
+                    Email
+                    <input
+                      name="email"
+                      type="email"
+                      autoComplete="username"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Password
+                    <input
+                      name="password"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                    />
+                  </label>
+                  <button className="primary" disabled={!!busy}>
+                    Sign in to PixelID
+                  </button>
+                </form>
+                <p className="fine">
+                  Social sign-in and account creation are managed in the{" "}
+                  <a
+                    href="https://hellven73.github.io/pixelid/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    PixelID account portal
+                  </a>
+                  . OAuth client integration remains available when configured.
+                </p>
               </>
             )}
             {modal === "account" && (
@@ -2611,7 +2729,8 @@ function App() {
                   className="secondary"
                   onClick={() =>
                     run("Signing out", async () => {
-                      await signOut();
+                      if (authConfigured) await signOut();
+                      else await sharedSignOut();
                       setUser(null);
                       setModal("");
                       setMessage("Signed out of PixelTrip.");
