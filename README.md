@@ -125,3 +125,13 @@ Checked against official documentation on 12 December 2026. Provider conditions 
 ## Validation
 
 See `TEST-RESULTS.md` for actual test counts, live provider probes and the boundary between mocked tests and live integrations.
+
+### Aviasales cached flight fares
+
+The Flights tab includes a month fare finder backed by `POST /flights` in `worker/gateway.mjs`. Activate it by joining Aviasales in Travelpayouts and adding the API token as the Cloudflare production **Secret** `TRAVELPAYOUTS_TOKEN`. Never add it to Vite variables, GitHub source, screenshots or chat. Account signup/program terms must be accepted by the account owner. No paid plan is enabled by this code.
+
+Official docs: https://travelpayouts.github.io/slate/ and https://support.travelpayouts.com/hc/en-us/articles/203956083-Requirements-for-Aviasales-data-API-access
+
+This is the Data API, not the restricted live Flight Search API. It uses `/v2/prices/latest`, economy, one adult, explicit month/currency and journey type. Results are cached for 15 minutes; only provider-marked actual fares found in the past 48 hours with matching route/month are shown. These are indicative cached fares and may disappear or change. A return result displays its actual return date, which may differ from the itinerary. No flight booking or universal cheapest-price claim is made. Empty results do not imply sold-out flights. Search uses the existing native REQUEST_LIMITER, independently of AI allowance.
+
+Activation status: adapter implemented/tested; provider account/token and a live fare response still required.

@@ -164,6 +164,109 @@ async function catalog(destination, request, ctx) {
       ? curated
       : [];
 }
+export async function flightPrices(body, env, request, ctx) {
+  if (!env.TRAVELPAYOUTS_TOKEN)
+    return response(
+      {
+        error:
+          "Flight fares are awaiting the site's Travelpayouts connection. Use the provider search links below.",
+      },
+      503,
+    );
+  const { origin, destination, month, currency = "AUD", oneWay = false } = body;
+  if (
+    !/^[A-Z]{3}$/.test(origin || "") ||
+    !/^[A-Z]{3}$/.test(destination || "") ||
+    origin === destination ||
+    !/^\d{4}-(0[1-9]|1[0-2])$/.test(month || "") ||
+    !["AUD", "USD", "EUR", "GBP", "NZD", "JPY", "CAD", "SGD"].includes(
+      currency,
+    ) ||
+    typeof oneWay !== "boolean"
+  )
+    return response(
+      {
+        error:
+          "Choose different three-letter airport/city codes and a valid month and currency.",
+      },
+      400,
+    );
+  const today = new Date().toISOString().slice(0, 10);
+  if (month < today.slice(0, 7))
+    return response({ error: "Choose this month or a future month." }, 400);
+  const params = new URLSearchParams({
+    origin,
+    destination,
+    currency: currency.toLowerCase(),
+    beginning_of_period: month + "-01",
+    period_type: "month",
+    one_way: String(oneWay),
+    sorting: "price",
+    limit: "100",
+    show_to_affiliates: "false",
+    trip_class: "0",
+  });
+  const data = await cached(
+    request,
+    "flights-" + params,
+    900,
+    () =>
+      provider("https://api.travelpayouts.com/v2/prices/latest?" + params, {
+        headers: { "X-Access-Token": env.TRAVELPAYOUTS_TOKEN },
+      }),
+    ctx,
+  );
+  if (!data.success || !Array.isArray(data.data))
+    throw Error("Flight provider unavailable");
+  const fares = data.data
+    .filter(
+      (f) =>
+        f.actual === true &&
+        f.origin === origin &&
+        f.destination === destination &&
+        f.depart_date >= today &&
+        f.depart_date.startsWith(month) &&
+        Number.isFinite(f.value) &&
+        f.value > 0 &&
+        Number.isFinite(Date.parse(f.found_at)) &&
+        Date.parse(f.found_at) >= Date.now() - 48 * 3600000 &&
+        Date.parse(f.found_at) <= Date.now() &&
+        (oneWay
+          ? !f.return_date
+          : /^\d{4}-\d{2}-\d{2}$/.test(f.return_date || "") &&
+            f.return_date >= f.depart_date),
+    )
+    .sort((a, b) => a.value - b.value)
+    .slice(0, 20)
+    .map((f) => ({
+      origin,
+      destination,
+      departure: f.depart_date,
+      returnDate: f.return_date || null,
+      amount: f.value,
+      currency,
+      stops: Number.isInteger(f.number_of_changes) ? f.number_of_changes : null,
+      foundAt: f.found_at,
+      url:
+        "https://www.aviasales.com/search/" +
+        origin +
+        f.depart_date.slice(8, 10) +
+        f.depart_date.slice(5, 7) +
+        destination +
+        (f.return_date
+          ? f.return_date.slice(8, 10) + f.return_date.slice(5, 7)
+          : "") +
+        "1",
+    }));
+  return response({
+    fares,
+    provider: "Aviasales / Travelpayouts Data API",
+    cached: true,
+    retrievedAt: new Date().toISOString(),
+    notice:
+      "Recently found economy fares for one adult, not live quotes. Dates may differ from your trip. Confirm availability, baggage, fees and final price on Aviasales.",
+  });
+}
 export function grounded(result, places, days, locks = []) {
   const byId = new Map(places.map((p) => [p.id, p]));
   for (const lock of locks)
@@ -230,8 +333,28 @@ export default {
           places: true,
           provider: "Groq",
           mode: "ai-gateway",
+          flights: !!env.TRAVELPAYOUTS_TOKEN,
         });
-      else {
+      else if (path === "/flights" && request.method === "POST") {
+        if (!env.REQUEST_LIMITER) throw Error("Rate limiter unavailable");
+        if (
+          !(
+            await env.REQUEST_LIMITER.limit({
+              key: request.headers.get("CF-Connecting-IP") || "unknown",
+            })
+          ).success
+        )
+          out = response(
+            { error: "Too many fare searches. Try again in a minute." },
+            429,
+          );
+        else {
+          const raw = await request.text();
+          if (raw.length > 2000)
+            out = response({ error: "Request too large." }, 413);
+          else out = await flightPrices(JSON.parse(raw), env, request, ctx);
+        }
+      } else {
         if (request.method !== "POST" || !["/intent", "/plan"].includes(path)) {
           out = response({ error: "Endpoint not found." }, 404);
         } else {
@@ -323,7 +446,7 @@ export default {
       out = response(
         {
           error:
-            "AI generation is unavailable or not configured. Use the map-based planner while the provider is unavailable.",
+            "This service is unavailable or not configured. Try again later or use the provider search links.",
         },
         503,
       );

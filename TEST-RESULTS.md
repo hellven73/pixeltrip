@@ -37,3 +37,7 @@ The GitHub workflow runs the build, core tests and browser suite before deployme
 ## Standalone gateway deployment checks
 
 The main Worker entrypoint is now `worker/gateway.mjs`. Six additional gateway tests cover secret redaction in health responses, origin rejection, fail-closed native limit configuration, rate-limit rejection, grounded IDs/locks, server-side Groq authorization and a successful grounded AI plan using mocked upstream data. The frontend preserves public-service routes/weather and shared storage even with an AI endpoint configured. All 25 core checks and the 12 desktop/mobile cases passed after the transport change. Live AI still needs the private runtime secret.
+
+## Cached flight fare integration
+
+Added missing-token/input validation, provider price preservation, route/month/freshness filtering, token non-disclosure and independent rate-limit checks. Production build passes. Live fare verification requires a Travelpayouts account token; no live fare success claimed before activation.
